@@ -1006,7 +1006,9 @@ class Net{
 const webOK=/^https?:$/.test(location.protocol)&&!!crypto.subtle,LET='ABCDEFGHJKLMNPQRSTUVWXYZ',limpaCod=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);
 const ss=(k,v)=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem('linha.'+k));sessionStorage.setItem('linha.'+k,JSON.stringify(v))}catch{return null}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
-const link=()=>location.origin+location.pathname+'#'+ON.room,url=u=>{try{history.replaceState(null,'',u)}catch{}};
+/* endereço oficial: cada publicação na Vercel cria outro endereço, que pede login; os convites usam sempre este */
+const SITE='https://beatz-pi.vercel.app/',base=()=>/^beatz-.*\.vercel\.app$/.test(location.hostname)?SITE:location.origin+location.pathname,casa=()=>new URL(base()).host;
+const link=()=>base()+'#'+ON.room,url=u=>{try{history.replaceState(null,'',u)}catch{}};
 
 /* ---------- regras, valem pra anfitrião e convidados ---------- */
 const jog=(v,id)=>v.pl.find(p=>p.id===id),filaO=v=>v.r.pri==='vez'?[...v.st].sort((a,b)=>dist(v,a.p)-dist(v,b.p)):v.st;
@@ -1316,9 +1318,9 @@ async function fazPoster({w,R}){
   y+=nl*92+(nl?24:0);x.textAlign='center';x.fillStyle='#fff';x.font=F(600,34);x.fillText('A linha do tempo de '+w.n,W/2,y+42);y+=72;
   w.c.forEach((d,i)=>{const n=Math.min(5,w.c.length-(i-i%5)),S=184,a=W/2-(n*(S+14)-14)/2+(i%5)*(S+14),b=y+Math.floor(i/5)*198;x.save();rr(a,b,S,S,18);x.fillStyle=deco(d.y);x.fill();x.clip();x.strokeStyle='#15161a26';x.lineWidth=7;for(const r of[44,60]){x.beginPath();x.arc(a+S-8,b+8,r,0,7);x.stroke()}x.restore();
     x.textAlign='left';x.fillStyle='#15161a';x.font=F(800,56);x.fillText(d.y,a+14,b+56);x.font=F(600,22);const t=linhas(x,d.t,S-28,3);t.forEach((l,j)=>x.fillText(l,a+14,b+S-44-(t.length-1-j)*23));x.font=F(400,19);x.fillText(linhas(x,d.a,S-28,1)[0],a+14,b+S-16)});
-  y+=nc*198;x.textAlign='center';x.fillStyle='#b4b9c3';x.font=F(400,28);x.fillText((/^https?:$/.test(location.protocol)?location.host+'   ':'')+jogadoEm(),W/2,y+44);
+  y+=nc*198;x.textAlign='center';x.fillStyle='#b4b9c3';x.font=F(400,28);x.fillText((/^https?:$/.test(location.protocol)?casa()+'   ':'')+jogadoEm(),W/2,y+44);
   return new Promise(r=>c.toBlob(r,'image/png'))}
-const resumo=({w,R})=>`Beatz: ${w.n} ganhou!\n`+R.map((p,i)=>`${i+1}º ${p.n}: ${p.c.length} ${p.c.length===1?'carta':'cartas'}`).join('\n')+(/^https?:$/.test(location.protocol)?'\n\nBora jogar? '+location.origin+location.pathname:'');
+const resumo=({w,R})=>`Beatz: ${w.n} ganhou!\n`+R.map((p,i)=>`${i+1}º ${p.n}: ${p.c.length} ${p.c.length===1?'carta':'cartas'}`).join('\n')+(/^https?:$/.test(location.protocol)?'\n\nBora jogar? '+base():'');
 async function compartilha(){
   const P=PO;if(!P)return;dlg('<h2>Resultado</h2><p>Montando a imagem…</p>');const d=$('#dlg');d.dataset.o='s';let b=null;try{b=await(P.b||=fazPoster(P))}catch{}
   if(!d.open||d.dataset.o!=='s')return;const txt=resumo(P),zap=`<a class="btn zapb" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar só o texto no WhatsApp</a>`;
@@ -1377,7 +1379,7 @@ function telaO(v,o){
   else if(v.ph==='fim'&&o?.ph==='fim'){const a=vence(o),b=vence(v);if(a!==b&&b){FX.coin();const e=document.querySelector(`.ts[data-v="${b}"]`)?.getBoundingClientRect();e&&burst(e.left+e.width/2,e.top+e.height/2,COR[jog(v,b).k],40)}}
   pintaT()}
 function montaT(v,m){const T=$('#tela');
-  if(m==='sala')T.innerHTML=`${tpalco()}<div class="tl"><aside>${logoN('s')}<div class="qr"></div><p>Um celular por equipe: aponte a câmera e entre</p><b>${esc(v.room)}</b><small>ou digite o código em ${esc(location.host)}</small></aside><main><h2 class="neon">Quem vai jogar?</h2><div id="tpal"></div><div class="tbar" id="tbar"></div></main></div>`;
+  if(m==='sala')T.innerHTML=`${tpalco()}<div class="tl"><aside>${logoN('s')}<div class="qr"></div><p>Um celular por equipe: aponte a câmera e entre</p><b>${esc(v.room)}</b><small>ou digite o código em ${esc(casa())}</small></aside><main><h2 class="neon">Quem vai jogar?</h2><div id="tpal"></div><div class="tbar" id="tbar"></div></main></div>`;
   else if(m==='vez')T.innerHTML=`${tpalco()}<div class="tq"><div id="tdock"></div><div id="ttab"></div>${topoT()}<div id="tseats"></div><div id="tdis"><canvas></canvas><div class="meio">${pilha()}<div class="q" id="tq0"><div class="flip"><div class="back"><span>?</span></div></div></div></div></div><div id="tinfo" hidden></div><div id="tpal2"></div><div class="trel" id="trel" hidden><span></span></div><p id="tst" role="status"></p><div class="fita" id="tlin"><div></div></div></div>`;
   else T.innerHTML=`${tpalco()}<div class="tq">${topoT()}<div class="tj" id="tj"></div><div id="tgr"></div></div>`;
   T.querySelectorAll('.qr').forEach(qrT);ON.tx={}}
