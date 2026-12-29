@@ -271,13 +271,13 @@ h1,h2,p{margin:0}
 /* ---------- telão mais limpo ---------- */
 .tcod{display:none}.tct{right:calc(var(--u)*2);top:calc(var(--u)*1.6);bottom:auto!important}
 .tlogo small{display:block;margin-top:calc(var(--u)*.5);font-weight:600;font-size:calc(var(--u)*1.35);color:#dfe2e7}
-.tl main{position:relative;overflow:hidden}#teq{position:absolute;left:0;right:0;bottom:0;width:100%;height:calc(var(--u)*13);opacity:.5;pointer-events:none}
+.tl main{position:relative;overflow:hidden}.tl main>.eqw{position:absolute;inset:0;pointer-events:none}
 .tl h2,#tpal,.tbar{position:relative;z-index:1}.tbar{justify-content:center;flex-direction:column;gap:calc(var(--u)*.7);text-align:center;min-height:calc(var(--u)*8.5)}.tbar b{background:#15161ae6;border:calc(var(--u)*.16) solid var(--p);border-radius:99px;padding:calc(var(--u)*.35) calc(var(--u)*2);font-size:calc(var(--u)*2.1)}.tbar span{font-size:calc(var(--u)*1.7);font-weight:600;text-shadow:0 1px 6px #000,0 0 3px #000}
 #tcen{position:absolute;left:50%;top:calc(var(--u)*27.4);transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(var(--u)*2);--b:calc(var(--u)*13);z-index:6;width:max-content;max-width:calc(var(--u)*66);text-align:center}#tcen>div{animation:tsobe .4s cubic-bezier(.2,1.4,.4,1)}#tcen .neon{font-size:calc(var(--u)*5.6);line-height:1.05}#tcen p{font-size:calc(var(--u)*2.4);font-weight:600;margin-top:calc(var(--u)*.6)}
 #tcen .bon,#festa .bon{flex:none}#tcen .rou{display:flex;align-items:center;gap:calc(var(--u)*2);text-align:left}
 .ts .tag{position:absolute;left:50%;top:calc(var(--u)*-2);transform:translateX(-50%);white-space:nowrap;background:#3b3f48;color:#fff;border-radius:99px;font-weight:700;font-size:calc(var(--u)*1.25);padding:0 calc(var(--u)*.9);animation:pop .3s cubic-bezier(.2,1.6,.4,1)}.ts .tag.r{background:var(--k);color:var(--dark)}
 .ts.pas .bon{opacity:.5}
-#tinfo.foi{animation:treme .5s}@keyframes treme{0%,100%{margin-left:0}20%,60%{margin-left:-1.4vw}40%,80%{margin-left:1.4vw}}
+#tinfo.foi{animation:fxtreme .5s}@keyframes fxtreme{0%,100%{margin-left:0}20%,60%{margin-left:-1.4vw}40%,80%{margin-left:1.4vw}}
 .oculta{opacity:0!important}.bate{animation:bate .5s cubic-bezier(.2,1.8,.4,1)}@keyframes bate{0%{scale:1.35}100%{scale:1}}
 .tt{cursor:default}
 /* ---------- festa ---------- */
@@ -285,10 +285,10 @@ h1,h2,p{margin:0}
 #festa.voa{background:none;transition:background .4s}#festa.voa .rai,#festa.voa .ond,#festa.voa .fp1,#festa.voa .fb,#festa.voa .fn{opacity:0!important;transition:opacity .3s;animation-play-state:paused}
 #festa>i{position:absolute;left:50%;top:50%;border-radius:50%}
 #festa .rai{width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--k) 46%,transparent) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(#000,transparent 52%);mask:radial-gradient(#000,transparent 52%);animation:gira 16s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
-#festa .ond{width:40vmin;height:40vmin;margin:-20vmin;border:1.4vmin solid var(--k);animation:onda .9s .05s ease-out both}#festa .o2{animation-delay:.25s;border-color:#fff}@keyframes onda{from{transform:scale(.1);opacity:1}to{transform:scale(6);opacity:0}}
+#festa .ond{width:40vmin;height:40vmin;margin:-20vmin;border:1.4vmin solid var(--k);animation:fxonda .9s .05s ease-out both}#festa .o2{animation-delay:.25s;border-color:#fff}@keyframes fxonda{from{transform:scale(.1);opacity:1}to{transform:scale(6);opacity:0}}
 #festa .cl{inset:0;left:0;top:0;border-radius:0;background:#fff;animation:clarao .4s both}@keyframes clarao{from{opacity:.75}to{opacity:0}}
-.fm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);animation:abala .45s .16s}@keyframes abala{0%,100%{transform:none}20%{transform:translate(1vw,-1vh)}40%{transform:translate(-1vw,1vh)}60%{transform:translate(.6vw,.6vh)}80%{transform:translate(-.4vw,-.4vh)}}
-.fp1{font-size:calc(var(--u)*13);line-height:1;white-space:nowrap;animation:bate1 .42s cubic-bezier(.2,1.3,.4,1) both,pulsa .476s .5s ease-in-out infinite alternate}@keyframes bate1{from{transform:scale(4);opacity:0}}@keyframes pulsa{to{transform:scale(1.05)}}
+.fm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);animation:fxabala .45s .16s}@keyframes fxabala{0%,100%{transform:none}20%{transform:translate(1vw,-1vh)}40%{transform:translate(-1vw,1vh)}60%{transform:translate(.6vw,.6vh)}80%{transform:translate(-.4vw,-.4vh)}}
+.fp1{font-size:calc(var(--u)*13);line-height:1;white-space:nowrap;animation:bate1 .42s cubic-bezier(.2,1.3,.4,1) both,fxpulsa .476s .5s ease-in-out infinite alternate}@keyframes bate1{from{transform:scale(4);opacity:0}}@keyframes fxpulsa{to{transform:scale(1.05)}}
 .fl{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);--b:calc(var(--u)*21)}.fl.mt{--b:calc(var(--u)*11);flex-wrap:wrap;gap:calc(var(--u)*1.5) calc(var(--u)*2.4);max-width:calc(var(--u)*84)}
 .fb{display:grid;justify-items:center;animation:vem .65s calc(.12s + var(--i)*.07s) cubic-bezier(.2,1.5,.4,1) both}@keyframes vem{from{transform:translateY(40vh) scale(.1)}55%{transform:translateY(-3vh) scale(1.35)}}.fb .bon{filter:drop-shadow(0 0 calc(var(--u)*2) var(--k))}.fb b{background:#15161a;border-radius:99px;padding:0 calc(var(--u)*1.2);font-size:calc(var(--u)*2)}
 .fc{--c:calc(var(--u)*20);width:var(--c);height:var(--c);perspective:120vmin}.fg{position:relative;width:100%;height:100%;animation:flipa .95s .35s cubic-bezier(.2,.9,.3,1.1) both;filter:drop-shadow(0 0 calc(var(--u)*2.4) var(--k))}@keyframes flipa{from{transform:translateX(30vw) rotateY(620deg) scale(.2);opacity:0}}
@@ -1426,7 +1426,7 @@ function telaO(v,o){
   else if(v.ph==='fim'&&o?.ph==='fim'&&!ON.sus){const b=vence(v);if(vence(o)!==b){pintaT();if(b)comemora(v);else fimFesta()}if(v.bonus&&!o.bonus)maisFicha(v.turn)}
   pintaT()}
 function montaT(v,m){const T=$('#tela');
-  if(m==='sala')T.innerHTML=`${tpalco()}<div class="tl"><aside>${logoN('s')}<div class="qr"></div><p>Um celular por equipe: aponte a câmera e entre</p><b>${esc(v.room)}</b><small>ou digite o código em ${esc(casa())}</small></aside><main><h2 class="neon">Quem vai jogar?</h2><div id="tpal"></div><div class="tbar" id="tbar"></div><canvas id="teq"></canvas></main></div><div class="tct" id="tct"></div>`;
+  if(m==='sala')T.innerHTML=`${tpalco()}<div class="tl"><aside>${logoN('s')}<div class="qr"></div><p>Um celular por equipe: aponte a câmera e entre</p><b>${esc(v.room)}</b><small>ou digite o código em ${esc(casa())}</small></aside><main><h2 class="neon">Quem vai jogar?</h2><div id="tpal"></div><div class="tbar" id="tbar"></div><div class="eqw">${palco(true).match(/<div class="eq">.*<\/div>(?=<\/div>)/)[0]}</div></main></div><div class="tct" id="tct"></div>`;
   else if(m==='vez')T.innerHTML=`${tpalco()}<div class="tq"><div id="tdock"></div><div id="ttab"></div>${topoT()}<div id="tseats"></div><div id="tdis"><canvas></canvas><div class="meio">${pilha()}<div class="q" id="tq0"><div class="flip"><div class="back"><span>?</span></div></div></div></div></div><div id="tcen" hidden></div><div id="tinfo" hidden></div><p id="tst" role="status"></p><div class="fita" id="tlin"><div></div></div></div>`;
   else T.innerHTML=`${tpalco()}<div class="tq">${topoT()}<div class="tj" id="tj"></div><div id="tgr"></div></div>`;
   T.querySelectorAll('.qr').forEach(qrT);ON.tx={}}
@@ -1474,7 +1474,7 @@ function relT(){const v=ON?.v;if(!v)return;const s=ON.dl?Math.max(0,(ON.dl-Date.
   if(v.ph==='junta'&&s!=null&&s<=5.05&&s>0){const k=Math.ceil(s);if(ON.bip!==v.n+':'+k){ON.bip=v.n+':'+k;FX.tap()}}}
 function anelT(){const D=$('#tdis'),cv=D?.querySelector('canvas');if(!cv||D.hidden)return;const S=D.clientWidth,d=devicePixelRatio||1;if(!S)return;if(cv.width!==Math.round(S*d))cv.width=cv.height=Math.round(S*d);const x=cv.getContext('2d'),P=ON.pl||{},on=!!P.on,v=ON.v,at=(P.at||0)+(on?(performance.now()-P.t)/1000:0),pr=v.jun?(v.ph==='junta'&&ON.dl?Math.max(0,(ON.dl-Date.now())/1000/v.r.tempo):0):P.d?at/P.d:0,t=performance.now()/1000,col=getComputedStyle(document.documentElement).getPropertyValue('--p'),R=S*.42;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,S,S);x.translate(S/2,S/2);x.lineWidth=S*.013;x.lineCap='round';
   bars.forEach((b,i)=>{const a=i/64*6.2832-1.5708,l=S*(on?.012+.05*Math.abs(Math.sin(t*5.2+b)*Math.sin(t*2.3+b*3)):.012),p=i/64<pr;x.strokeStyle=p?col:'#8a909d';x.globalAlpha=p?1:.5;x.beginPath();x.moveTo(Math.cos(a)*(R-l),Math.sin(a)*(R-l));x.lineTo(Math.cos(a)*(R+l),Math.sin(a)*(R+l));x.stroke()});x.globalAlpha=1}
-(function laco(){if(ON?.tela&&!$('#tela').hidden){if(ON.v?.ph==='sala')eqT();else{anelT();relT()}}requestAnimationFrame(laco)})();
+(function laco(){if(ON?.tela&&!$('#tela').hidden){if(ON.v?.ph!=='sala'){anelT();relT()}}requestAnimationFrame(laco)})();
 let qt;for(const e of['pointermove','pointerdown'])addEventListener(e,()=>{if(!ON?.tela)return;$('#tela').classList.remove('quieto');clearTimeout(qt);qt=setTimeout(()=>$('#tela').classList.add('quieto'),3500)});
 
 /* ---------- celular no "todos juntos" ---------- */
@@ -1493,8 +1493,6 @@ async function trilha(on){on=on&&cfg.mus!==false;trQ=on;
     trB??=ac.decodeAudioData(Uint8Array.from(atob(window.TRI),c=>c.charCodeAt(0)).buffer);const b=await trB;if(!trQ||tr)return;
     const s=ac.createBufferSource(),g=ac.createGain(),an=ac.createAnalyser();s.buffer=b;s.loop=true;s.loopStart=8*BAR+.1;s.loopEnd=40*BAR+.1;an.fftSize=128;an.smoothingTimeConstant=.72;g.gain.value=.62;s.connect(g);g.connect(an);g.connect(ac.destination);s.start();tr={s,g,an,d:new Uint8Array(64)}}catch{}}
 for(const e of['pointerdown','keydown'])addEventListener(e,()=>{if(trQ&&ac&&ac.state!=='running')ac.resume()});
-function eqT(){const cv=$('#teq');if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w){cv.width=w;cv.height=h}const x=cv.getContext('2d'),N=44;x.clearRect(0,0,w,h);if(tr)tr.an.getByteFrequencyData(tr.d);const G=x.createLinearGradient(0,0,w,0);[['#00d2ff',0],['#5a2bff',.35],['#ee12f4',.7],['#ff0a86',1]].forEach(([c,p])=>G.addColorStop(p,c));x.fillStyle=G;
-  for(let i=0;i<N;i++){const k=Math.abs(i-(N-1)/2)|0,v=tr&&ac.state==='running'?tr.d[Math.min(60,1+Math.round(k*1.75))]/255:0,H=Math.max(h*.03,h*Math.pow(v,1.7));x.fillRect(i*w/N+w/N*.18,h-H,w/N*.64,H)}}
 
 /* ---------- festa de quem acertou ---------- */
 FX.festa=()=>snd([92,0,.5,'sine',.5],[46,.02,.7,'sine',.5],...[0,3,7,12,15,19,24].map((s,i)=>[349*2**(s/12),.12+i*.07,.3,'square',.05]),...[0,7,12,15].map(s=>[698*2**(s/12),.66,.8,'triangle',.09]));
