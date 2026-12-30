@@ -768,7 +768,12 @@ async function fillCard(){
   G.card=c;au.src=c.url;au.load();ready=true;keepG();paint();q.classList.add('deal');setTimeout(()=>q.classList.remove('deal'),560);pre();
 }
 function offline(){paintPlay('Sem conexão');$('#act').innerHTML='<p class="msg">Não consegui buscar as músicas. Confira a internet e abra este arquivo no navegador (Chrome, Edge ou Safari).</p><button class="btn main" data-a="retry">Tentar de novo</button>'}
-function stopA(){au.pause();au.removeAttribute('src')}
+/* hino do campeão; HI pula o começo da prévia, em segundos */
+let hk=0,hinoOn=false;const HI=0,HINO={t:'We Are the Champions',a:'Queen'};
+async function hino(){const k=++hk,t0=Date.now();hinoOn=true;let c=null;/* podio.mp3 ao lado do index.html tem preferência */try{const r=await fetch('podio.mp3',{method:'HEAD'});if(r.ok&&/audio|octet/.test(r.headers.get('content-type')||''))c={url:'podio.mp3',meu:true}}catch{}
+  if(!c)for(const f of[deezer,apple]){try{c=pick(await f(HINO),HINO);if(c)break}catch{}}
+  await new Promise(f=>setTimeout(f,Math.max(0,1500-(Date.now()-t0))));if(k!==hk||!c?.url)return;au.src=c.url;if(HI&&!c.meu)au.currentTime=HI;au.play().catch(()=>{})}
+function stopA(){hk++;hinoOn=false;au.pause();au.removeAttribute('src')}
 function place(g){if(G.ph!=='ouvir'||!ready)return;G.gap=g;FX.tap();keepG();paint();reach(g)}
 function lock(){
   if(G.gap==null||busy)return;FX.lock();
@@ -799,7 +804,7 @@ function won(v){
   const w=G.p[v];pcol(w.k);$('#ban').classList.remove('go');podio(w,[...G.p].sort((a,b)=>(b===w)-(a===w)||b.c.length-a.c.length||b.t-a.t),'<button class="btn main" data-a="start">Jogar de novo</button><button class="btn" data-a="sala">Voltar pra sala</button>');G=null;save('jogo2',null);save('antes2',null);
 }
 function podio(w,R,btn){
-  PO=JSON.parse(JSON.stringify({w,R}));const H=[128,88,58];show('win');FX.win();$('#win').innerHTML=`<p style="font-size:20px;font-weight:600">Fechou a linha do tempo com ${w.c.length} cartas</p><div class="neon">${esc(w.n)}</div>
+  PO=JSON.parse(JSON.stringify({w,R}));const H=[128,88,58];show('win');FX.win();if(!ON||(vezS(ON.v)?ON.v.win===ON.me:ON.host))hino();$('#win').innerHTML=`<p style="font-size:20px;font-weight:600">Fechou a linha do tempo com ${w.c.length} cartas</p><div class="neon">${esc(w.n)}</div>
   <div class="pod">${R.slice(0,3).map((x,i)=>`<div class="p${i+1}" style="--k:${COR[x.k]};--ph:${H[i]}px;--pu:${H[i]/17}">${bon(x,i?'dance':'win')}<b>${esc(x.n)}</b><u>${x.c.length}</u></div>`).join('')}</div>
   ${R.length>3?`<ol class="rk" style="margin-top:20px;--b:44px">${R.slice(3).map(x=>`<li>${bon(x,'sad')}<span>${esc(x.n)}</span>${x.c.length} ${x.c.length===1?'carta':'cartas'}</li>`).join('')}</ol>`:''}
   <button class="btn zapb" style="margin-top:20px" data-a="foto">Compartilhar resultado</button>
@@ -907,7 +912,7 @@ q.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&G&&ready&&G.
 
 /* tocar */
 function toggle(){if(!ready)return;if(au.paused){if(au.ended)au.currentTime=0;au.play().then(()=>{if(G&&!G.heard){G.heard=true;keepG();if(G.ph==='ouvir')paintAct()}}).catch(()=>paintPlay('Não tocou, tente de novo'))}else au.pause()}
-au.onplay=()=>{paintPlay();spin();moods()};au.onpause=au.onended=()=>{if(G){paintPlay();moods()}};
+au.onplay=()=>{if(hinoOn)return;paintPlay();spin();moods()};au.onpause=au.onended=()=>{if(G&&!hinoOn){paintPlay();moods()}};
 au.onerror=()=>{if(G&&au.getAttribute('src')&&G.ph==='ouvir'&&!G.heard)fillCard()};
 const bars=Array.from({length:64},(_,i)=>Math.random()*6.3);
 function ring(){
@@ -1139,13 +1144,13 @@ class Mesa{
 const carta=c=>({t:c.t,a:c.a,y:c.y,id:c.id}),som=()=>({on:!au.paused,at:au.currentTime||0,d:au.duration||0});
 /* onde a música toca: no celular do host ou, se ele escolher, no de quem está na vez */
 const vezS=v=>!!v&&!v.tela&&v.r?.onde==='vez',foraS=v=>vezS(v)&&v.turn!==v.host,souS=()=>!!ON?.v&&(vezS(ON.v)?ON.v.turn===ON.me:!!ON.host);
-const estS=()=>{const P=ON?.pl;if(!foraS(MH.s))return som();if(!P)return{on:false,at:0,d:0};const at=(P.at||0)+(P.on?(performance.now()-P.t)/1000:0);return{on:!!P.on&&!(P.d&&at>=P.d),at,d:P.d||0}};
-function preparaS(v){if(ON.host)return;const k=foraS(v)&&v.turn===ON.me&&v.som?v.n+'|'+v.som:'';if((ON.sk||'')===k)return;ON.sk=k;stopA();if(k){ON.som=true;ON.pl={on:false,at:0,d:0,t:performance.now()};document.documentElement.classList.remove('toca');au.src=v.som;au.load()}}
+const estS=()=>{if(hinoOn)return{on:false,at:0,d:0};const P=ON?.pl;if(!foraS(MH.s))return som();if(!P)return{on:false,at:0,d:0};const at=(P.at||0)+(P.on?(performance.now()-P.t)/1000:0);return{on:!!P.on&&!(P.d&&at>=P.d),at,d:P.d||0}};
+function preparaS(v){if(ON.host)return;if(hinoOn&&v.ph!=='win')stopA();const k=foraS(v)&&v.turn===ON.me&&v.som?v.n+'|'+v.som:'';if((ON.sk||'')===k)return;ON.sk=k;stopA();if(k){ON.som=true;ON.pl={on:false,at:0,d:0,t:performance.now()};document.documentElement.classList.remove('toca');au.src=v.som;au.load()}}
 function tocaMeu(){const v=ON.v;if(v.turn!==ON.me||!v.tem||!v.som||v.ph==='fim')return;if(!au.paused)return au.pause();if(au.ended)au.currentTime=0;au.play().then(()=>{if(!ON)return;ON.som=true;ON.ruim=0;cabO();if(!ON.v.heard)agir({t:'ouvi'})}).catch(e=>{if(!ON||e.name==='AbortError')return;ON.som=false;cabO();toast('Toque no alto-falante, no alto da tela, pra liberar o som.')})}
 const avisaS=()=>{if(!ON||ON.host||!ON.sk||!souS())return;const m={t:'pl',p:ON.me,n:ON.v.n,...som()};tocando(m);ON.net?.send('all',m)};
 for(const e of['play','pause','ended'])au.addEventListener(e,avisaS);
 au.addEventListener('error',()=>{if(ON&&!ON.host&&ON.sk&&souS()&&au.getAttribute('src')&&ON.v.ph==='ouvir'&&!ON.v.heard){if((ON.ruim=(ON.ruim||0)+1)<4)agir({t:'ruim'});else toast('Este celular não conseguiu tocar a música. Confira a internet.')}});
-for(const e of['play','pause','ended'])au.addEventListener(e,()=>{if(MH&&(souS()||!vezS(ON?.v))){const m={t:'pl',...som()};msgO(m);ON.net?.send('all',m)}});
+for(const e of['play','pause','ended'])au.addEventListener(e,()=>{if(MH&&!hinoOn&&(souS()||!vezS(ON?.v))){const m={t:'pl',...som()};msgO(m);ON.net?.send('all',m)}});
 au.addEventListener('error',()=>{if(MH&&au.getAttribute('src')&&MH.s.ph==='ouvir'&&!MH.s.heard&&MH.s.card)MH.dar()});
 /* libera o áudio do anfitrião no primeiro toque, pra música poder começar pelo celular dos outros */
 function libera(){const b=new Uint8Array(1644),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,1636,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,1600,true);b.fill(128,44);au.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));au.play().catch(()=>{})}
