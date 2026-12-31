@@ -1267,25 +1267,34 @@ function ondeS(){const P=ON.pl,a=ON.ck&&P.w?(relH()-P.w)/1000:(performance.now()
 function segue(){
   if(!ON||ON.host||!ON.sk||!todS(ON.v)||hinoOn)return;const P=ON.pl;if(!P?.on||P.n!==ON.v.n){if(!au.paused&&!ON.pr)au.pause();return}
   const x=ondeS();if(P.d&&x>=P.d-.05)return;au.muted=!!ON.mudo;
-  if(au.paused){if(ON.pr||ON.som===false||au.error)return;ON.pr=1;const O=ON,k=ON.sk;try{au.currentTime=x}catch{}au.play().then(()=>{O.pr=0;if(ON!==O||O.sk!==k)return;O.som=O.lib=true;O.cr=0;cabO();segue()}).catch(e=>{O.pr=0;if(ON!==O||e.name==='AbortError')return;if(e.name==='NotAllowedError'){O.som=false;O.lib=false;cabO();toast('Toque na tela pra música tocar neste celular também.')}});return}
-  const d=au.currentTime-x,g=performance.now();if(au.seeking||au.readyState<3)return;
-  if(Math.abs(d)>.25){if(g-(ON.cr||0)>1200){ON.cr=g;au.playbackRate=1;au.currentTime=x+.03}}else au.playbackRate=Math.abs(d)<.025?1:1-Math.max(-.05,Math.min(.05,d*.5))}
+  if(au.paused){if(ON.pr||ON.som===false||au.error)return;ON.pr=1;const O=ON,k=ON.sk;const y=x+(x>.3?ON.atrI||0:0),pre=x>.3||Math.abs(au.currentTime-x)>.3;if(pre)try{au.currentTime=y}catch{}au.play().then(()=>{O.pr=0;if(ON!==O||O.sk!==k)return;O.som=O.lib=true;O.sinc={t:performance.now(),d:[],c:O.sinc?.k===k?O.sinc.c:0,k,ini:pre&&x>.3};cabO()}).catch(e=>{O.pr=0;if(ON!==O||e.name==='AbortError')return;if(e.name==='NotAllowedError'){O.som=false;O.lib=false;cabO();toast('Toque na tela pra música tocar neste celular também.')}});return}
+  acertaS(x)}
+/* mudar o ponto da música dá um tranco, e no iPhone ele ainda demora pra acontecer. Então: espera a música firmar,
+   mede com calma, corrige no máximo duas vezes já descontando o atraso deste aparelho, e depois deixa tocar */
+function acertaS(x){
+  const g=performance.now(),S=ON.sinc??={t:g,d:[],c:0,k:ON.sk};if(S.k!==ON.sk)return void(ON.sinc={t:g,d:[],c:0,k:ON.sk});
+  if(au.seeking||au.readyState<3){S.t=g;S.d=[];return}
+  if(g-S.t<1300||!ON.ck&&g-S.t<2600)return;S.d.push(au.currentTime-x);if(S.d.length<5)return;
+  const m=[...S.d].sort((a,b)=>a-b)[2];S.d=[];const lim=v=>Math.max(0,Math.min(1.5,v));
+  if(S.pul){ON.atrP=lim((ON.atrP||0)-m);S.pul=false}else if(S.ini){ON.atrI=lim((ON.atrI||0)-m);S.ini=false}
+  if(Math.abs(m)<=[.15,.3][S.c]||S.c>1&&Math.abs(m)<=3||S.c>4){S.c=Math.max(S.c,2);return}
+  S.c++;S.pul=true;S.t=g;au.currentTime=Math.max(0,x+(ON.atrP||0))}
 /* o navegador só deixa tocar depois de um toque na tela */
 function soltaG(){const O=ON;if(!O||O.host||O.lib||O.pr||hinoOn)return;
   if(!O.sk){O.pr=1;libera().then(()=>{O.lib=true}).catch(()=>{}).finally(()=>{O.pr=0;ON===O&&segue()});return}
   if(!todS(O.v))return;O.som=true;const toca=O.pl?.on;if(toca)return segue();O.pr=1;const k=O.sk;libera().then(()=>{O.lib=true}).catch(()=>{}).finally(()=>{O.pr=0;if(ON===O&&O.sk===k){au.src=O.v.som;au.load();segue()}})}
 addEventListener('click',soltaG,true);
-for(const e of['canplay','seeked'])au.addEventListener(e,segue);
+au.addEventListener('canplay',()=>{if(au.paused)segue()});
 au.addEventListener('error',()=>{const O=ON;if(!O||O.host||!O.sk||!todS(O.v)||!au.getAttribute('src')||(O.ruim=(O.ruim||0)+1)>4)return;const k=O.sk;setTimeout(()=>{if(ON===O&&O.sk===k){au.src=O.v.som;au.load();segue()}},900)});
 /* no pódio, os outros celulares entram na mesma parte do refrão */
 async function hinoSeg(P){const k=++hk;hinoOn=true;const c=await hinoU();if(k!==hk||!c?.url)return;au.src=c.url;au.muted=!!ON?.mudo;au.playbackRate=1;au.load();let foi=0;
-  const f=()=>{if(k!==hk||!ON)return;if(P.t0==null)return setTimeout(f,40);const t=(performance.now()-P.t0)/1000;if(foi>3||au.duration&&t>au.duration)return;if(t>=0){if(au.paused){au.currentTime=t;au.play().catch(()=>{})}else if(Math.abs(au.currentTime-t)>.07)au.currentTime=t+.03;foi++}setTimeout(f,700)};f()}
+  const f=()=>{if(k!==hk||!ON)return;if(P.t0==null)return setTimeout(f,40);const t=(performance.now()-P.t0)/1000;if(foi>1||au.duration&&t>au.duration)return;if(t>=0){if(au.paused){au.currentTime=t;au.play().catch(()=>{})}else if(Math.abs(au.currentTime-t)>.25)au.currentTime=t+(ON.atrP||0);foi++}setTimeout(f,1200)};f()}
 function preparaS(v){if(ON.host)return;if(hinoOn&&v.ph!=='win')stopA();const k=(foraS(v)&&v.turn===ON.me||todS(v))&&v.som?v.n+'|'+v.som:'';if((ON.sk||'')===k)return;ON.sk=k;stopA();if(k){ON.som=true;ON.pl={on:false,at:0,d:0,t:performance.now()};document.documentElement.classList.remove('toca');au.playbackRate=1;au.src=v.som;au.load()}}
 function tocaMeu(){const v=ON.v;if(v.turn!==ON.me||!v.tem||!v.som||v.ph==='fim')return;if(!au.paused)return au.pause();if(au.ended)au.currentTime=0;au.play().then(()=>{if(!ON)return;ON.som=true;ON.ruim=0;cabO();if(!ON.v.heard)agir({t:'ouvi'})}).catch(e=>{if(!ON||e.name==='AbortError')return;ON.som=false;cabO();toast('Toque no alto-falante, no alto da tela, pra liberar o som.')})}
 const avisaS=()=>{if(!ON||ON.host||!ON.sk||!souS())return;const m={t:'pl',p:ON.me,n:ON.v.n,...som()};tocando(m);ON.net?.send('all',m)};
 for(const e of['play','pause','ended'])au.addEventListener(e,avisaS);
 au.addEventListener('error',()=>{if(ON&&!ON.host&&ON.sk&&souS()&&au.getAttribute('src')&&ON.v.ph==='ouvir'&&!ON.v.heard){if((ON.ruim=(ON.ruim||0)+1)<4)agir({t:'ruim'});else toast('Este celular não conseguiu tocar a música. Confira a internet.')}});
-for(const e of['play','pause','ended'])au.addEventListener(e,()=>{if(MH&&!hinoOn&&(souS()||!vezS(ON?.v))){const m={t:'pl',...som(),n:MH.s.n,w:Date.now()};msgO(m);ON.net?.send('all',m)}});
+for(const e of['play','playing','pause','ended'])au.addEventListener(e,()=>{if(MH&&!hinoOn&&(souS()||!vezS(ON?.v))){const m={t:'pl',...som(),n:MH.s.n,w:Date.now()};msgO(m);ON.net?.send('all',m)}});
 au.addEventListener('error',()=>{if(MH&&au.getAttribute('src')&&MH.s.ph==='ouvir'&&!MH.s.heard&&MH.s.card)MH.dar()});
 /* libera o áudio do anfitrião no primeiro toque, pra música poder começar pelo celular dos outros */
 function libera(){au.muted=false;const b=new Uint8Array(1644),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,1636,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,1600,true);b.fill(128,44);au.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));return au.play()}
@@ -1324,7 +1333,7 @@ function msgO(m){if(!ON)return;
   else if(m.t==='mv'){const v=ON.v;if(v&&m.p===v.turn&&m.p!==ON.me&&m.n===v.n&&v.ph==='ouvir'){ON.vivo=m.g;ON.tela?pintaT():miniO()}}
   else if(m.t==='cheia'){sairO();url(location.pathname);home();toast('A sala está cheia.')}
   else if(m.t==='fora'){sairO();url(location.pathname);home();toast('Você saiu da sala.')}}
-function tocando(s){if(!s||!ON)return;const o=ON.pl?.on;ON.pl={...s,t:performance.now()};if(o!==s.on){document.documentElement.classList.toggle('toca',s.on);if(ON.tela&&ON.v)pintaT();if(ON.v&&!$('#on').hidden){humorO();playO()}cabO();if(s.on)rodaO()}}
+function tocando(s){if(!s||!ON||s.w&&ON.pl?.w&&s.n===ON.pl.n&&s.w<ON.pl.w&&ON.pl.w-s.w<20000)return;const o=ON.pl?.on;ON.pl={...s,t:performance.now()};if(o!==s.on){document.documentElement.classList.toggle('toca',s.on);if(ON.tela&&ON.v)pintaT();if(ON.v&&!$('#on').hidden){humorO();playO()}cabO();if(s.on)rodaO()}}
 
 /* ---------- recebe o estado ---------- */
 function viewO(v){
