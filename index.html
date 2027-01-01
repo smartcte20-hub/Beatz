@@ -375,6 +375,15 @@ dialog::backdrop{background:#101114cc}dialog h2{font-size:24px;margin-bottom:8px
 #win .btn{margin:4px}#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:75}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+#tens{position:absolute;z-index:8;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#tens[hidden]{display:none}
+#tens button{pointer-events:auto;height:40px;padding:0 12px 0 9px;border-radius:20px;display:flex;align-items:center;gap:5px;font:inherit;font-size:14px;font-weight:700;color:#fff;background:#2d3037;box-shadow:inset 0 1px 0 #ffffff1c,0 3px 10px #0006}
+#tens svg{width:20px;height:20px;flex:none}
+#tens:not(.on) svg{color:#ff5d73}
+#tens.on button:last-child{background:#c3203c}
+#tens.on button:last-child svg{animation:tzp .9s ease-in-out infinite}
+@keyframes tzp{50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){#tens.on svg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -744,7 +753,7 @@ for(const l of $('#lista').textContent.split('\n').map(x=>x.trim()).filter(Boole
 }
 const ERAS=[['Até os anos 70',0,1979],['Anos 80',1980,1989],['Anos 90',1990,1999],['Anos 2000',2000,2009],['2010 pra cá',2010,2099]];
 /* regras: steal 'tudo' = música, cantor e ano; 'lugar' = clássico */
-let cfg={pl:[],goal:10,tok:2,filter:false,gen:[...GEN],era:[0,1,2,3,4],sfx:true,steal:'tudo',sobre:true,many:true,pri:'pediu',keep:true,bonus:true,skip:true,buy:true,pal:'voz',ritmo:'vez',tempo:45,mus:true,jsei:'voz',jperde:true,jano:true,ordem:true,onde:'host',meio:true,nc:false,...load('cfg',{})};if(cfg.onde==='vez')cfg.onde='todos';if(!cfg.v4){cfg.v4=1;cfg.pal='voz'}
+let cfg={pl:[],goal:10,tok:2,filter:false,gen:[...GEN],era:[0,1,2,3,4],sfx:true,steal:'tudo',sobre:false,many:true,pri:'pediu',keep:true,bonus:true,skip:true,buy:true,pal:'voz',ritmo:'vez',tempo:45,mus:true,jsei:'voz',jperde:true,jano:true,ordem:true,onde:'host',meio:true,nc:false,...load('cfg',{})};if(cfg.onde==='vez')cfg.onde='todos';if(!cfg.v4){cfg.v4=1;cfg.pal='voz'}if(!cfg.v5){cfg.v5=1;cfg.sobre=false}
 if(cfg.names){cfg.names.forEach((n,i)=>cfg.pl.length<8&&cfg.pl.push({n,f:FK[(i*5+4)%FK.length],a:'nada',k:i}));delete cfg.names;save('cfg',cfg)}
 /* baralho da turma: pra cada música, em que volta do baralho ela já saiu (c) e quando (t, em minutos).
    Sai sempre alguma das que menos saíram; quem já tocou só volta quando o baralho inteiro passar, e as últimas 100 ficam no fundo. */
@@ -832,7 +841,7 @@ const queue=()=>G.r.pri==='vez'?[...G.st].sort((a,b)=>(a.p-G.turn+G.p.length)%G.
 const right=s=>G.r.steal==='tudo'?!!s.ok:fits(me().c,s.g,G.card.y);
 const verdict=()=>{const dono=fits(me().c,G.gap,G.card.y),s=queue().find(right);return s&&(!dono||G.r.steal==='tudo'&&G.r.sobre)?s.p:dono?G.turn:-1};
 /* quem perde a ficha: quem errou, quem roubou e, se a regra mandar, quem acertou mas perdeu a preferência */
-const pays=s=>!right(s)||s.p===verdict()||!G.r.keep;
+const pays=s=>{const v=verdict();return!right(s)||s.p===v||!G.r.keep&&v!==G.turn};
 let busy=false;
 const robbers=()=>!G.r.many&&G.st.length?[]:G.p.map((x,i)=>i).filter(i=>i!==G.turn&&G.p[i].t>0&&!G.st.some(s=>s.p===i));
 
@@ -961,7 +970,7 @@ function paintAct(){
   else if(G.ph==='roubo')h=all?`<p class="msg">${Q.length?'Falem música, cantor e ano, nesta ordem: '+Q.map((s,i)=>(i+1)+'º '+nm(s)).join(', ')+'.':'Quem sabe música, cantor e ano? Toque no seu boneco pra tentar roubar.'}</p><button class="btn main" data-a="reveal">Revelar a carta</button>`
     :sel==null?`<p class="msg">Alguém acha que está errado? Toque no seu boneco pra tentar roubar.</p><button class="btn main" data-a="reveal">Revelar a carta</button>`
     :`<p class="msg" style="color:${COR[G.p[sel].k]}">${esc(G.p[sel].n)}, toque no lugar certo da linha.</p><button class="btn" data-a="unsel">Cancelar</button>`;
-  else{const v=verdict(),jl=all&&Q.length;h=`<p class="msg">${v===G.turn?'A carta entrou na linha.':v>=0?esc(G.p[v].n)+' roubou a carta.':'A carta foi descartada.'}${jl?' Toque em quem acertou os três:':''}</p>
+  else{const v=verdict(),jl=all&&Q.length;h=`<p class="msg">${v===G.turn?'A carta entrou na linha.'+(all&&Q.some(right)?' Quem tentou roubar e acertou não perde a ficha.':''):v>=0?esc(G.p[v].n)+' roubou a carta.':'A carta foi descartada.'}${jl?' Toque em quem acertou os três:':''}</p>
     ${jl?Q.map((s,i)=>`<button class="chip" style="--p:${COR[G.p[s.p].k]}" data-a="judge" data-i="${s.p}" aria-pressed="${!!s.ok}">${i+1}º ${nm(s)} ${s.ok?'acertou':'errou'}</button>`).join(''):''}
     ${G.r.bonus&&!ordL()?`<button class="chip" disabled>${esc(me().n)} errou a ordem: sem ficha</button>`:G.r.bonus?`<button class="chip" data-a="bonus" aria-pressed="${G.bonus}" ${me().t>=5?'disabled':''}>${esc(me().n)} falou música e cantor: +1 ficha</button>`:''}<button class="link" data-a="fix">Ano errado?</button>${cfg.nc?'<button class="link" data-a="tiraL">Ninguém conhece</button>':''}<button class="btn main" data-a="next">Próximo</button>`}
   A.innerHTML=h;
@@ -1016,7 +1025,7 @@ function drop(ok){
   const h=hole;hole=null;if(ok&&h!=null)G.gap=h;else if(ok)G.gap=null;FX.tap();keepG();paint();if(G.gap!=null)reach(G.gap);
 }
 window.addEventListener('pointerup',()=>drop(true));window.addEventListener('pointercancel',()=>drop(false));
-const press=()=>G.ph==='roubo'?sel==null&&reveal():G.gap==null?toggle():lock();
+const press=()=>G.ph==='roubo'?sel==null&&pedeC():G.gap==null?toggle():lock();
 q.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&G&&ready&&G.ph!=='fim'){e.preventDefault();press()}});
 
 /* tocar */
@@ -1105,7 +1114,7 @@ const re=()=>{save('cfg',cfg);if(MH)agir({t:'cfg'});else if(ON?.v?.tela&&manda(O
 const dlg=h=>{const d=$('#dlg');d.className='';delete d.dataset.o;d.style.removeProperty('--p');d.innerHTML=h;d.open||d.showModal()};
 const rules=(r,on)=>`<h2>Como se joga</h2><p>Cada jogador começa com uma carta aberta e fichas. Ganha quem fechar primeiro a linha do tempo com o número de cartas combinado.</p>
 <h3>Na sua vez</h3><p>Ouça a música e arraste a carta com o “?” pro lugar certo da sua linha: antes, depois ou entre os anos que já estão lá. Toque nela pra travar. Se acertar, ela fica com você. Se errar, vai pro descarte. Com anos iguais, vale dos dois lados.</p>
-<h3>Roubar</h3><p>${r.steal==='tudo'?'Depois que a carta é travada e antes de revelar, quem souber a música, o cantor e o ano '+(on?(r.pal==='voz'?'toca em Roubar e fala em voz alta':'toca em Roubar e escreve no celular'):'toca no próprio boneco e fala em voz alta')+'. Acertou os três, leva a carta'+(r.sobre?', mesmo que o dono da vez tenha acertado o lugar.':', se o dono da vez tiver errado o lugar.'):'Depois que a carta é travada e antes de revelar, quem achar que está errado '+(on?'toca em Roubar':'toca no próprio boneco')+' e põe a ficha em outro lugar da linha. Se o dono da vez errou e a ficha está certa, a carta é de quem roubou. Duas fichas não ficam no mesmo lugar.'}</p><p>Tentar roubar custa 1 ficha, acertando ou errando.${r.many?` Mais de uma pessoa pode tentar: se duas acertarem, leva ${r.pri==='pediu'?'quem pediu primeiro':'quem joga antes'}${r.keep?', e a outra não perde a ficha':''}.`:' Só uma pessoa pode tentar por vez.'}</p>
+<h3>Roubar</h3><p>${r.steal==='tudo'?'Depois que a carta é travada e antes de revelar, quem souber a música, o cantor e o ano '+(on?(r.pal==='voz'?'toca em Roubar e fala em voz alta':'toca em Roubar e escreve no celular'):'toca no próprio boneco e fala em voz alta')+'. Acertou os três, leva a carta'+(r.sobre?', mesmo que o dono da vez tenha acertado o lugar.':' se o dono da vez tiver errado o lugar. Se ele acertou o lugar, a carta é dele.'):'Depois que a carta é travada e antes de revelar, quem achar que está errado '+(on?'toca em Roubar':'toca no próprio boneco')+' e põe a ficha em outro lugar da linha. Se o dono da vez errou e a ficha está certa, a carta é de quem roubou. Duas fichas não ficam no mesmo lugar.'}</p><p>Roubar custa 1 ficha, e quem tenta e erra também perde. ${r.sobre?'':'Se você acertou, mas a carta ficou com o dono da vez, você não perde a ficha.'}${r.many?` Mais de uma pessoa pode tentar: se duas acertarem, leva ${r.pri==='pediu'?'quem pediu primeiro':'quem joga antes'}${r.keep?', e a outra não perde a ficha':''}.`:' Só uma pessoa pode tentar por vez.'}</p>
 <h3>Fichas</h3><p>Fichas são o dinheiro do jogo: você ganha uma quando mostra que conhece a música e gasta pra roubar${r.skip||r.buy?', pular ou comprar uma carta':''}. O máximo é 5.${r.bonus?(r.ordem?' Na sua vez, falou a música e o cantor antes de revelar e acertou o lugar da carta? Ganha 1 ficha.':' Na sua vez, falou a música e o cantor antes de revelar? Ganha 1 ficha, mesmo que erre o lugar.'):''}</p><p>${r.skip?'1 ficha pula a música. ':''}${r.buy?'3 fichas dão uma carta direto na sua linha, se você pedir antes de ouvir.':''}</p><p>${on?ON.v.tela?'A música toca na TV. A primeira equipe que entrou comanda a partida pelo celular: quando todo mundo tiver roubado ou passado, ela confere os roubos e mostra o resultado.':(r.onde==='todos'?'A música toca em todos os celulares ao mesmo tempo. O alto-falante no alto da tela silencia só o seu.':'A música toca só no celular de quem criou a sala.')+' Quem está na vez aperta Tocar no próprio celular. Toque no boneco de alguém pra ver a linha dele. ':''}Dá pra mudar as regras na engrenagem, antes de começar.</p><button class="btn main" data-a="close">Entendi</button>`;
 
 /* ---------- toques ---------- */
@@ -1121,7 +1130,7 @@ const ACT={
   start(){if(cfg.pl.length<2)return sala('Precisa de pelo menos 2 jogadores.');if(pool().length<40)return sala('Com esses filtros sobram poucas músicas. Abra a engrenagem e marque mais estilos ou épocas.');next=null;start()},
   resume(){G=load('jogo2',null);if(!G)return home();show('game');busy=false;pcol(me().k);sel=hole=null;q.className='q';if(G.card){const h=G;ready=false;paint();again(h)}else begin()},
   home:()=>{$('#dlg').close();home()},rules:()=>dlg(rules(G?.r||cfg)),close:()=>$('#dlg').close(),retry:()=>fillCard(),
-  lock,reveal,unsel(){sel=null;paint()},next:()=>finish(),
+  lock,reveal(){pedeC()},unsel(){sel=null;paint()},next:()=>finish(),
   skip(){me().t--;FX.coin();au.pause();G.card=null;G.gap=null;G.heard=false;stopA();keepG();ready=false;paint();fillCard()},
   buy(){const c={t:G.card.t,a:G.card.a,y:G.card.y,id:G.card.id},L=me().c;me().t-=3;L.splice(slot(L,c.y),0,c);FX.coin();G.card=null;G.gap=null;ready=false;stopA();keepG();if(L.length>=G.goal)return won(G.turn);paint();reach(L.indexOf(c));fillCard()},
   bonus(){G.bonus=!G.bonus;fimFicha();if(G.bonus)ficha('eu',me(),()=>$('#me .tk'));keepG();paintAct();paintMe()},
@@ -1185,7 +1194,7 @@ const jog=(v,id)=>v.pl.find(p=>p.id===id),filaO=v=>v.r.pri==='vez'?[...v.st].sor
 const dist=(v,id)=>{const i=v.pl.findIndex(p=>p.id===id),t=v.pl.findIndex(p=>p.id===v.turn);return(i-t+v.pl.length)%v.pl.length};
 const certo=(v,s)=>v.r.steal==='tudo'?!!s.ok:s.g!=null&&fits(jog(v,v.turn).c,s.g,v.card.y);
 const vence=v=>{const d=v.gap!=null&&fits(jog(v,v.turn).c,v.gap,v.card.y),s=filaO(v).find(s=>certo(v,s));return s&&(!d||v.r.steal==='tudo'&&v.r.sobre)?s.p:d?v.turn:null};
-const paga=(v,s)=>!certo(v,s)||s.p===vence(v)||!v.r.keep;
+const paga=(v,s)=>{const g=vence(v);return!certo(v,s)||s.p===g||!v.r.keep&&g!==v.turn};
 /* compara o palpite escrito, perdoando acento, maiúscula e pequenos erros de digitação */
 const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
 const enx=s=>norm(String(s||'').replace(/\([^)]*\)/g,' ')).replace(/^(the|os|as|o|a|um|uma) (?=.)/,''),perto=(x,y)=>x===y||y.length>3&&lev(x,y)<=Math.max(1,Math.floor(y.length*.2));
@@ -1205,7 +1214,7 @@ class Mesa{
   constructor(room,push,msg){this.push=push;this.msg=msg;this.ks=new Set();this.s={room,ver:1,ph:'sala',pl:[],host:null,turn:null,n:0,card:null,gap:null,st:[],pass:[],nome:null,bonus:false,heard:false,r:{}};this.k=0;this.tm=setInterval(()=>this.tick(),500)}
   p(id){return this.s.pl.find(p=>p.id===id)}
   on(p){return p.id===this.s.host||Date.now()-(p.seen||0)<14000}
-  bump(){this.s.ver++;save('mesa',{...this.s,at:Date.now()});this.push(this.pub())}
+  bump(){tzConf(this.s);this.s.ver++;save('mesa',{...this.s,at:Date.now()});this.push(this.pub())}
   left(){return this.s.dl?Math.max(0,this.s.dl-Date.now()):null}
   pub(){const s=this.s,f=s.ph==='fim'||s.ph==='jfim',{card,st,nome,dl,pos,...x}=s,jun=s.ph==='junta'||s.ph==='jfim'||s.ph==='jfala';const semO=s.ph==='fim'&&!!s.r.bonus&&!this.ordO();return{...x,jun,semO,bonus:x.bonus&&!semO,sei:(s.sei||[]).map(e=>f?{p:e.p,env:e.env,r:e.r}:{p:e.p,env:e.env,r:s.ph==='jfala'?e.r:null}),dec:s.ph==='jfala'&&this.jdec(),ph0:s.ph,som:(foraS(s)||todS(s))&&card&&/^(ouvir|roubo|fim)$/.test(s.ph)?card.url:null,jz:(s.ph==='juiz'||s.ph==='jfala')&&card?{t:card.t,a:card.a,y:card.y,...(s.ph==='jfala'?{r:Object.fromEntries(s.sei.map(e=>[e.p,e.r]))}:{})}:null,cf:s.tela&&s.ph==='sala'?cfgR():null,pos:pos&&Object.fromEntries(Object.entries(pos).map(([k,m])=>[k,f?{...m}:{g:m.g,done:m.done}])),pl:s.pl.map(({seen,...p})=>p),off:s.pl.filter(p=>!this.on(p)).map(p=>p.id),left:this.left(),tem:!!card,falou:!!nome,r:s.ph==='sala'?this.regras():s.r,card:f?{t:card.t,a:card.a,y:card.y,id:card.id,art:card.art}:null,nome:f?nome:null,st:st.map(x=>f?{...x}:{p:x.p,done:x.done,g:x.g,...(s.ph==='juiz'?{ok:x.ok}:{})})}}
   regras(){const o={};for(const k of['goal','tok','steal','sobre','many','pri','keep','bonus','skip','buy','pal','ritmo','tempo','jsei','jperde','jano','ordem'])o[k]=cfg[k];o.nc=!!cfg.nc;o.onde=!this.s.tela&&cfg.onde==='todos'?'todos':'host';if(this.s.tela&&this.s.pl.length>10)o.ritmo='juntos';if(this.s.tela&&o.ritmo==='juntos'){o.tok=o.bonus?Math.min(3,o.tok):0;o.buy=o.skip=false}return o}
@@ -1221,6 +1230,7 @@ class Mesa{
     if(a.t==='sai'){if(!D)this.tira(id);return}if(D&&a.t==='ctl'){if(this.p(a.p)){s.ctl=a.p;this.bump()}return}
     if(H)switch(a.t){case'start':if(s.ph==='sala'||s.ph==='win')this.start();return;case'sala':s.ph='sala';s.des=null;s.card=null;s.dl=0;stopA();s.pl=s.pl.filter(q=>this.on(q));return this.bump();case'cfg':if(s.ph==='sala'&&a.c)poeCfg(a.c);return this.bump();case'tiraM':if(s.card&&(s.ph==='fim'||s.ph==='jfim')){tiraM(s.card.id);mandaB('all')}return;case'zera':if(s.ph==='sala'||s.ph==='win')zeraB();return;case'mus':cfg.mus=cfg.mus===false;save('cfg',cfg);return this.bump();case'kick':if(D&&a.p!==id)this.tira(a.p);return;case'de novo':return s.ph==='junta'?this.jdar():this.dar()}
     if(a.n!==s.n)return;/* toque atrasado, de uma vez que já passou */
+    if(a.t==='tens'){if(H&&s.card)tzMesa(this,a.k);return}
     if(foraS(s)&&V&&s.ph==='ouvir'&&s.card&&!s.heard){if(a.t==='ouvi'){s.heard=true;return this.bump()}if(a.t==='ruim')return this.dar()}
     if(a.t==='play'&&(vezS(s)?V&&D:H||V)&&s.card&&s.ph!=='fim')return this.toca();if(s.ph==='junta'||s.ph==='jfim'||s.ph==='jfala')return this.jact(p,a,H);
     if(H&&s.tela&&s.ph==='ouvir'&&a.t==='skip'&&a.h&&s.card)return this.dar();
@@ -1308,21 +1318,21 @@ au.addEventListener('error',()=>{if(MH&&au.getAttribute('src')&&MH.s.ph==='ouvir
 function libera(){au.muted=false;const b=new Uint8Array(1644),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,1636,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,1600,true);b.fill(128,44);au.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));return au.play()}
 
 /* ---------- entrar e sair ---------- */
-function sairO(){if(!ON)return;trilha(false);fimFesta();MH?.stop();MH=null;ON.net?.close();clearInterval(ON.lp);ON=null;stopA();au.muted=false;au.playbackRate=1;document.documentElement.classList.remove('tv');$('#dlg').close();document.documentElement.classList.remove('toca')}
+function sairO(){if(!ON)return;tzPara();trilha(false);fimFesta();MH?.stop();MH=null;ON.net?.close();clearInterval(ON.lp);ON=null;stopA();au.muted=false;au.playbackRate=1;document.documentElement.classList.remove('tv');$('#dlg').close();document.documentElement.classList.remove('toca')}
 function meuId(r){let i=ss('id:'+r);if(!i){const l=load('id:'+r,null);i=l&&Date.now()-l.t>9000?l.i:uid()}ss('id:'+r,i);save('id:'+r,{i,t:Date.now()});return i}
 const semSite=()=>dlg('<h2>Falta colocar o jogo num link</h2><p>A sala online funciona quando este arquivo está num site, como a Vercel. Aberto direto do aparelho, dá pra jogar no modo “Neste aparelho”.</p><button class="btn main" data-a="close">Entendi</button>');
 function quem(txt,go,c=''){const p=perfilDe(c);ed={on:true,eq:ehTela(c),g:p?.g||'',i:-1,n:p?.n||'',f:p?.f||FK[rnd(FK.length)],a:p?.a||AK[rnd(AK.length)],k:p?.k??rnd(8),txt,go};desenha()}
 function criaSala(old,tela=!!old?.tela){sairO();G=null;job++;const LL=LET.replace('T',''),room=old?old.room:(tela?'T':LL[rnd(LL.length)])+Array.from({length:4},()=>LET[rnd(LET.length)]).join('');
   ON={room,tela,me:old?old.host:tela?'telao':meuId(room),host:true,v:null,q:[],som:!old,t0:Date.now(),hb:Date.now()};
   MH=new Mesa(room,v=>{viewO(v);const O=ON;if(!O?.net)return;O.pv=v;clearTimeout(O.pt);const m=()=>{O.pt0=0;if(!O.net.dead)O.net.send('all',{t:'view',v:O.pv})};if(v.ph!=='junta'&&v.ph!=='sala'){O.pt0=0;return m()}O.pt0||=Date.now();O.pt=setTimeout(m,Math.max(0,Math.min(140,O.pt0+300-Date.now())))},m=>{msgO(m);ON?.net?.send('all',m)});const H=MH;
-  if(old){Object.assign(H.s,old);H.s.pl.forEach(p=>p.seen=Date.now());if(H.s.dl)H.s.dl=Date.now()+20000}else{H.s.host=ON.me;H.s.tela=tela}
+  if(old){Object.assign(H.s,old);H.s.tz=null;H.s.pl.forEach(p=>p.seen=Date.now());if(H.s.dl)H.s.dl=Date.now()+20000}else{H.s.host=ON.me;H.s.tela=tela}
   url('#'+room);ss('anf',room);
   ON.net=new Net(room,['h','all'],m=>{if(m.t==='bar'){if(m.p!==ON.me)recebeB(m)}else if(m.t==='join'){const p=H.add(m.p,m.a||{});H.s&&ON.net.send('c/'+m.p,p?{t:'view',v:H.pub()}:{t:'cheia'})}else if(m.t==='sync'){const p=H.p(m.p);if(p)p.seen=Date.now();ON.net.send('c/'+m.p,p?{t:'view',v:H.pub()}:{t:'fora'})}else if(m.t==='act'){ON.net.send('c/'+m.p,{t:'ack',k:m.k});if(!H.ks.has(m.k)){H.ks.add(m.k);H.act(m.p,m.a)}}else if(m.t==='ck')ON.net.send('c/'+m.p,{t:'ck',a:m.a,b:Date.now()});else if(m.t==='pg'){const p=H.p(m.p);if(p){const o=H.on(p);p.seen=Date.now();if(!o)H.bump()}}else if(m.t==='mv'||m.t==='pd'&&vezS(H.s)&&m.p===H.s.win&&m.p!==ON.me||m.t==='pl'&&vezS(H.s)&&m.p===H.s.turn&&m.p!==ON.me)msgO(m)},redeO);
   ON.net.open();giro();
   if(old){H.bump();if(H.s.card&&foraS(H.s)&&H.s.card.url)pre();else if(H.s.card){(async()=>{let r=null;for(const src of[deezer,apple]){try{r=pick(await src(H.s.card),H.s.card);if(r)break}catch{}}if(r){H.s.card.url=au.src=r.url;au.load();H.s.ph==='junta'&&H.toca()}else if(H.s.ph==='ouvir')H.dar();else if(H.s.ph==='junta')H.jdar()})()}else if(H.s.ph==='ouvir')H.dar();else if(H.s.ph==='junta')H.jdar()}else if(tela)H.bump();else H.add(ON.me,load('perfil',{}))}
 function entra(room){sairO();G=null;job++;ON={room,me:meuId(room),host:false,v:null,q:[],t0:Date.now(),hb:Date.now()};url('#'+room);ss('anf',null);show('sala');pcol(0);
   $('#sala').innerHTML=`${palco()}<button class="cog esq" data-a="o_sair" aria-label="Voltar">${BACK}</button><div class="cab"><h2 class="neon">Entrando</h2><p id="ent">Procurando a sala ${esc(room)}…</p></div><div id="palco" style="--pb:130px"><div class="pj">${bon(perfilDe(room)||{f:'gato',k:0},'dance')}</div></div><div class="rod" id="ent2"></div>`;
-  soltaG();ON.net=new Net(room,['all','c/'+ON.me],msgO,redeO);ON.net.open();giro()}
+  soltaG();tzSolta();ON.net=new Net(room,['all','c/'+ON.me],msgO,redeO);ON.net.open();giro()}
 function redeO(n){if(!ON)return;if(n&&!ON.host)ON.net.send('h',ON.v?{t:'sync',p:ON.me}:{t:'join',p:ON.me,a:perfilDe(ON.room)||{}});cabO()}
 function giro(){let n=0;ON.lp=setInterval(()=>{if(!ON)return;n++;const N=ON.net;if(n%12===0)save('id:'+ON.room,{i:ON.me,t:Date.now()});
     if(!ON.host){if(!ON.v){if(n%8===0)N.send('h',{t:'join',p:ON.me,a:perfilDe(ON.room)||{}});if(Date.now()-ON.t0>14000&&$('#ent')&&!$('#ent2').innerHTML){$('#ent').textContent=N.up?'Ninguém respondeu. Confira o código e veja se quem criou a sala está com o jogo aberto na tela.':'Não consegui conectar. Confira a internet ou troque o Wi-Fi pelos dados do celular.';$('#ent2').innerHTML='<button class="btn main" data-a="o_cod">Tentar outro código</button>'}}
@@ -1345,8 +1355,9 @@ function tocando(s){if(!s||!ON||s.w&&ON.pl?.w&&s.n===ON.pl.n&&s.w<ON.pl.w&&ON.pl
 
 /* ---------- recebe o estado ---------- */
 function viewO(v){
-  if(!ON||ON.v&&v.ver<ON.v.ver)return;if(!ON.tela)v=proj(v);const o=ON.v;ON.v=v;preparaS(v);ON.hb=Date.now();ON.dl=v.left!=null?Date.now()+v.left:0;
+  if(!ON||ON.v&&v.ver<ON.v.ver)return;if(!ON.tela)v=proj(v);const o=ON.v;ON.v=v;preparaS(v);tzSeg(v);ON.hb=Date.now();ON.dl=v.left!=null?Date.now()+v.left:0;
   if(ON.host){trilha(v.ph==='sala');if(o&&v.n!==o.n&&v.n%6===0||o&&v.ph!==o.ph&&(v.ph==='win'||o.ph==='sala'))mandaB('all')}else if(!o){mandaB('h');const O=ON;setTimeout(()=>ON===O&&mandaB('h'),4000)}
+  if($('#certeza')&&$('#certeza').dataset.k!==momC())fechaC();
   if(ON.tela)return telaO(v,o);if(!o||o.n!==v.n||v.ph==='win')fimFesta();if(v.ph==='win'||v.ph==='sala')fimFicha();if($('#dlg').open&&$('#dlg').dataset.o==='corr'&&v.ph==='fim')ACT.o_corr();
   if(!jog(v,ON.me)){sairO();url(location.pathname);home();return toast('Você saiu da sala.')}
   if(v.ph==='sala'){ON.sus=false;return salaO(v,o)}
@@ -1366,7 +1377,6 @@ function viewO(v){
   if(v.ph==='fim'&&o&&o.ph!=='fim'&&o.n===v.n){ON.sus=true;if(ON.host)FX.roll();const n=v.n;setTimeout(()=>{if(!ON||ON.v.n!==n)return;ON.sus=false;const w=ON.v,g=vence(w);if(calm?ON.host:!g&&(ON.host||!w.tela))g?FX.ok():FX.no();comemoraO(w);if(w.bonus)daF(w);if(w.jun&&perdeu(w,ON.me)&&jog(w,ON.me).t>0)voaF(elF(ON.me),$('#omid'),jog(w,ON.me).k);paintO()},1080)}
   else if(v.ph==='fim'&&o?.ph==='fim'){if(!ON.sus){if(chF(o)!==chF(v))comemoraO(v);if(v.bonus!==o.bonus)v.bonus?daF(v):fimFicha()}}
   if(!o&&v.ph==='fim'&&!v.jun)ON.foi=chF(v);if(!o&&v.ex)v.ex.forEach?.(x=>exVi(v,x.p));
-  if($('#certeza')&&(!v.jun||v.fala||v.ph==='fim'||+$('#certeza').dataset.n!==v.n))fechaC();
   if(v.fala&&!v.dec&&falaV(v)===ON.me&&!(o?.fala&&falaV(o)===ON.me)){FX.campa();try{navigator.vibrate?.([120,60,120])}catch{}}
   paintO();fichasV(v,o);
 }
@@ -1480,7 +1490,7 @@ function acoesO(v,eu,minha,fim){
     if(H&&(minha||meu?.done||v.pass.includes(ON.me)||eu.t<1))h+='<button class="btn" data-a="o_revela">Revelar já</button>';else if(minha&&voz&&v.st.length)h+=`<p class="msg">${esc(donoN(v))} vai revelar a carta.</p>`}
   else if(fim){
     const pal=[];if(v.r.bonus&&(v.nome||H))pal.push(`<button data-a="o_bonus" class="${v.bonus?'sim':''}" ${H&&!v.semO?'':'disabled'}>${bon(jog(v,v.turn))}<span>${v.nome?`${esc(v.nome.m)||'?'}, ${esc(v.nome.c)||'?'}`:esc(jog(v,v.turn).n)+' falou música e cantor?'}<small>música e cantor</small></span><em>${v.bonus?'<i class="coin"></i>+1 ficha':v.semO?'errou a ordem':v.nome?'não valeu':H?'Dar 1 ficha':'ainda não'}</em></button>`);
-    if(tudo)filaO(v).forEach((s,i)=>pal.push(`<button data-a="o_judge" data-v="${s.p}" class="${s.ok?'sim':''}" ${H?'':'disabled'}>${bon(jog(v,s.p))}<span>${voz?esc(jog(v,s.p).n):`${esc(s.m)||'?'}, ${esc(s.c)||'?'}, ${esc(s.y)||'?'}`}<small>${i+1}º a pedir${voz?'':': '+esc(jog(v,s.p).n)}</small></span><em>${s.ok?'acertou':'errou'}</em></button>`));
+    if(tudo)filaO(v).forEach((s,i)=>pal.push(`<button data-a="o_judge" data-v="${s.p}" class="${s.ok?'sim':''}" ${H?'':'disabled'}>${bon(jog(v,s.p))}<span>${voz?esc(jog(v,s.p).n):`${esc(s.m)||'?'}, ${esc(s.c)||'?'}, ${esc(s.y)||'?'}`}<small>${i+1}º a pedir${s.ok&&vence(v)===v.turn?', não perde a ficha':''}${voz?'':': '+esc(jog(v,s.p).n)}</small></span><em>${s.ok?'acertou':'errou'}</em></button>`));
     h=`${pal.length?`<div class="pal">${pal.join('')}</div>`:''}${H?'<button class="btn" data-a="o_ano">Ano errado?</button>':''}${H&&v.r.nc?'<button class="btn" data-a="o_tiraM">Ninguém conhece</button>':''}${H||minha?'<button class="btn main" style="flex:2 1 50%" data-a="o_next">Próximo</button>':`<p class="msg">Esperando ${esc(jog(v,v.turn).n)} continuar…</p>`}`}
   const A=$('#oact');if(ON.ver&&!v.jz)ON.ver=false;if(A._h!==h&&!ON.ver){const y=$('#oact .jz')?.scrollTop||0;A._h=h;A.innerHTML=h;if(y&&$('#oact .jz'))$('#oact .jz').scrollTop=y}
 }
@@ -1511,10 +1521,10 @@ Object.assign(ACT,{
   async o_copia(){try{await navigator.clipboard.writeText(link());toast('Link copiado')}catch{toast(link())}},
   o_kick(i,b){$('#dlg').close();agir({t:'kick',p:b.dataset.v})},o_me(){const p=jog(ON.v,ON.me);ed={on:true,eq:!!ON.v.tela,g:p.g||'',i:0,n:p.n,f:p.f,a:p.a,k:p.k,txt:'Pronto',go:q=>agir({t:'me',...q})};desenha()},
   o_start(){if(ON?.host)libera().catch(()=>{});agir({t:'start'})},o_sala(){$('#dlg').close();agir({t:'sala'})},o_denovo(){agir({t:'de novo'})},o_pula(){agir({t:'pula'})},
-  o_play(){agir({t:'play'})},o_som(){if(ON.host||!todS(ON.v))return agir({t:'play'});if(ON.som===false){ON.som=true;ON.lib=false;return soltaG()}ON.mudo=!ON.mudo;au.muted=ON.mudo;cabO();toast(ON.mudo?'Este celular ficou mudo. Os outros continuam tocando.':'Som ligado neste celular.')},o_gap(i){ON.gap=i;FX.tap();agir({t:'gap',g:i});paintO();rolaO()},o_lock:()=>travaO(),o_skip(){FX.coin();agir({t:'skip'})},o_buy(){FX.coin();agir({t:'buy'})},
+  o_play(){agir({t:'play'})},o_som(){if(ON.host||!todS(ON.v))return agir({t:'play'});if(ON.som===false){ON.som=true;ON.lib=false;return soltaG()}ON.mudo=!ON.mudo;au.muted=ON.mudo;if(tzS)tz.muted=ON.mudo;cabO();toast(ON.mudo?'Este celular ficou mudo. Os outros continuam tocando.':'Som ligado neste celular.')},o_gap(i){ON.gap=i;FX.tap();agir({t:'gap',g:i});paintO();rolaO()},o_lock:()=>travaO(),o_skip(){FX.coin();agir({t:'skip'})},o_buy(){FX.coin();agir({t:'buy'})},
   o_nome(){abreO('n',`<form class="fp" id="fno"><h2>Sei qual é!</h2><p>Acertou música e cantor, ganha 1 ficha, mesmo se errar o lugar.</p>${campo('nm','Música')}${campo('nc','Cantor ou banda')}<button class="btn main">Enviar</button><button type="button" class="btn" data-a="close">Cancelar</button></form>`);$('#nm').focus();$('#fno').onsubmit=e=>{e.preventDefault();agir({t:'nome',m:$('#nm').value,c:$('#nc').value});$('#dlg').close()}},
   o_quero(){FX.coin();agir({t:'quero'});if(ON.v.r.steal==='tudo'&&ON.v.r.pal!=='voz')palpiteO()},o_abre:()=>palpiteO(),o_passo(){$('#dlg').close();agir({t:'passo'})},o_rgap(i){FX.coin();agir({t:'palpite',g:i})},
-  o_revela(){if(ON.v.jun&&!ON.tela&&!ON.v.fala)return pedeC();agir({t:'revela'})},o_judge(i,b){agir({t:'judge',p:b.dataset.v})},o_bonus(){agir({t:'bonus'})},o_next(){mandaN();agir({t:'next'})},
+  o_revela(){pedeC()},o_judge(i,b){agir({t:'judge',p:b.dataset.v})},o_bonus(){agir({t:'bonus'})},o_next(){mandaN();agir({t:'next'})},
   o_ano(){const c=ON.v.card;abreO('a',`<form class="fp" id="fan"><h2>Corrigir o ano</h2><p>${esc(c.t)}, ${esc(c.a)}. O jogo confere a jogada de novo e guarda a correção neste celular.</p>${campo('oan','Ano certo','inputmode="numeric" value="'+c.y+'"')}<button class="btn main">Salvar</button><button type="button" class="btn" data-a="close">Cancelar</button></form>`);$('#fan').onsubmit=e=>{e.preventDefault();agir({t:'ano',y:+$('#oan').value});$('#dlg').close()}},
   o_ver(i,b){const p=jog(ON.v,b.dataset.v);if(!p)return;dlg(`<h2>Linha de ${esc(p.n)}</h2><p>${p.c.length} de ${ON.v.r.goal} cartas, ${p.t} ${p.t===1?'ficha':'fichas'}.</p><div class="vtl">${p.c.map(c=>cardHTML(c)).join('')}</div><button class="btn main" data-a="close">Fechar</button>`)}
 });
@@ -1655,8 +1665,63 @@ function notaH(v){const N=naVez(v.sei,v.r.jano,e=>notaDe(v,e.p)),k=N.i,d=k<0,n=v
   return`<div class="jz">${respH(v.jz)}${dicaN(v,toc||d&&q>=0?depois(v,ON.nt.p):N.ja)}<div class="pal nts">${v.sei.map((e,i)=>i>=a&&i<a+3?notaB(v,e,i,notaDe(v,e.p)!=null||i===k):'').join('')}${mais>0?`<small class="dn">Mais ${mais} na fila</small>`:''}</div></div><button class="btn main" data-a="o_mostraJ" ${d||N.ja?'':'disabled'}>${d?'Mostrar no telão':N.ja?'Sem mais palpites':'Marque quem está falando'}</button>`}
 /* revelar antes da hora: confirma lá no topo, longe dos outros botões */
 function fechaC(){$('#certeza')?.remove();clearTimeout(fechaC.t)}
-function pedeC(){fechaC();const v=ON.v,f=v.pl.filter(p=>(!v.des||v.des.includes(p.id))&&!v.off?.includes(p.id)&&!v.pos?.[p.id]?.done).length,e=document.createElement('div');e.id='certeza';e.setAttribute('role','alertdialog');e.innerHTML=`<b>Revelar agora?</b><span>${f?f===1?'Falta 1 equipe travar a carta.':`Faltam ${f} equipes travar a carta.`:'Todas as equipes já travaram.'}</span><div><button class="btn" data-a="o_revN">Cancelar</button><button class="btn main" data-a="o_revS">Aceitar</button></div>`;e.dataset.n=v.n;document.body.append(e);fechaC.t=setTimeout(fechaC,8000)}
-ACT.o_revN=fechaC;ACT.o_revS=()=>{const n=+$('#certeza')?.dataset.n;fechaC();if(ON?.v?.n===n)agir({t:'revela'})};
+const momC=()=>ON?.v?'o'+ON.v.n+ON.v.ph0:G?'l'+G.turn+G.ph+G.st.length:'';
+function textoC(){const v=ON?.v,q=(n,u,a,b)=>n===1?`1 ${u} ainda não ${a}.`:`${n} ${u}s ainda não ${b}.`;
+  if(!v)return'Alguém ainda quer roubar? Depois de revelar, não dá mais.';
+  if(v.ph0==='jfala')return'Quem ainda não respondeu fica sem chance nesta música.';
+  if(v.jun){const f=v.pl.filter(p=>(!v.des||v.des.includes(p.id))&&!v.off?.includes(p.id)&&!v.pos?.[p.id]?.done).length;return f?q(f,'equipe','travou a carta','travaram a carta'):'Todas as equipes já travaram.'}
+  const at=v.st.find(s=>!s.done),f=faltam(v).length;return at?`${esc(jog(v,at.p)?.n||'Alguém')} ainda está tentando roubar.`:f?q(f,v.tela?'equipe':'pessoa','disse se quer roubar','disseram se querem roubar'):'Todo mundo já respondeu.'}
+function pedeC(){fechaC();if($('#dlg').open)$('#dlg').close();const e=document.createElement('div');e.id='certeza';e.setAttribute('role','alertdialog');e.innerHTML=`<b>Revelar agora?</b><span>${textoC()}</span><div><button class="btn" data-a="o_revN">Cancelar</button><button class="btn main" data-a="o_revS">Aceitar</button></div>`;e.dataset.k=momC();document.body.append(e);e.querySelector('button').focus({preventScroll:true});fechaC.t=setTimeout(fechaC,8000)}
+/* tocar fora do aviso é o mesmo que cancelar */
+addEventListener('pointerdown',e=>{if($('#certeza')&&!e.target.closest?.('#certeza'))fechaC()},true);
+ACT.o_revN=fechaC;ACT.o_revS=()=>{const k=$('#certeza')?.dataset.k;fechaC();if(!k||k!==momC())return;if(ON?.v)agir({t:'revela'});else if(G?.ph==='roubo')reveal()};
+/* ---------- música de tensão: o anfitrião liga enquanto o pessoal pensa ou rouba ----------
+   Toca num áudio separado, no mesmo lugar em que o jogo toca: no aparelho, no telão ou em todos os celulares */
+const TENS=[[1137370902,'Interestelar','Mountains','Hans Zimmer'],[876476,'Missão Impossível','Mission: Impossible','Lalo Schifrin'],[555263792,'Halloween','Halloween Theme','John Carpenter'],[5416678,'Réquiem','Lux Aeterna','Clint Mansell'],[130871168,'Stranger Things','Stranger Things','Kyle Dixon'],[13163276,'Pantera Cor-de-Rosa','The Pink Panther Theme','Henry Mancini'],[4187264,'Sirene Kill Bill','Ironside','Quincy Jones'],[479409902,'Rei da Montanha','In der Halle','Royal Philharmonic Orchestra']];
+const tz=new Audio(),tzU={};tz.loop=true;tz.preload='auto';let tzK=0,tzL=null,tzF=[],tzS='';
+const TZF=/^(ouvir|roubo|juiz|junta|jfala)$/,tzMudo=()=>URL.createObjectURL(new Blob([Uint8Array.from(atob('UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=='),c=>c.charCodeAt(0))],{type:'audio/wav'}));
+async function tzUrl(i){const c=tzU[i];if(c&&Date.now()-c.at<48e4)return c.url;const[id,,t,a]=TENS[i],s={t,a};let u='';
+  try{u=(await jsonp('https://api.deezer.com/track/'+id+'?output=jsonp')).preview||''}catch{}
+  if(!u)for(const f of[deezer,apple])try{u=pick(await f(s),s)?.url||'';if(u)break}catch{}
+  if(u)tzU[i]={url:u,at:Date.now()};return u}
+/* sorteia sem repetir até passar por todas */
+function tzProx(x){if(!tzF.length){tzF=TENS.map((_,i)=>i).sort(()=>Math.random()-.5);if(tzF[0]===x)tzF.push(tzF.shift())}return tzF.shift()}
+function tzPara(){tzK++;tzS='';if(!tz.paused)tz.pause()}
+async function tzToca(i,at){const k=++tzK;tz.muted=false;
+  /* o iPhone só deixa tocar se o áudio começar dentro do toque: começa mudo e troca pela música quando ela chega */
+  if(!tzLib){tz.src=tzMudo();tz.play().then(()=>{tzLib=true}).catch(()=>{})}
+  const u=at?.url||await tzUrl(i);if(k!==tzK)return null;if(!u)return'';tz.src=u;
+  try{await tz.play()}catch(e){if(k!==tzK)return null;if(e.name==='NotAllowedError')tzLib=false;return''}
+  return k===tzK?u:null}
+let tzLib=false;
+const tzSolta=()=>{if(tzLib||!tz.paused||!ON||ON.host||ON.v?.tela)return;tz.src=tzMudo();tz.muted=false;tz.play().then(()=>{tzLib=true;tz.pause();tzS='';if(ON?.v)tzSeg(ON.v)}).catch(()=>{})};
+addEventListener('click',tzSolta,true);
+const tzFalha=()=>toast('Não consegui tocar a música de tensão. Toque de novo.');
+/* neste aparelho */
+async function tzLocal(a){if(a==='off'){tzL=null;tzPara();return tzBt()}
+  const o=tzL={i:tzProx(tzL?.i)};if(!au.paused)au.pause();tzBt();const u=await tzToca(o.i);if(tzL!==o)return;if(u===''){tzL=null;tzPara();tzFalha()}else if(u)tzUrl(tzF[0]??0);tzBt()}
+/* sala online e telão: quem manda é o aparelho do anfitrião */
+async function tzMesa(M,a){const s=M.s;if(a==='off'||!TZF.test(s.ph)){s.tz=null;return M.bump()}
+  const o=s.tz={i:tzProx(s.tz?.i),n:s.n};if(!au.paused)au.pause();M.bump();const u=await tzToca(o.i);if(s.tz!==o||M.dead)return;
+  if(u===''){s.tz=null;tzFalha();return M.bump()}if(u){tzUrl(tzF[0]??0);if(todS(s)){o.url=u;o.w=Date.now();M.bump()}}}
+const tzConf=s=>{if(s.tz&&(!TZF.test(s.ph)||s.tz.n!==s.n))s.tz=null;if(!s.tz)tzPara()};
+/* nos outros celulares, quando a música toca em todos */
+function tzSeg(v){if(ON.host||!todS(v))return;const t=v.tz;if(!t?.url){if(tzS)tzPara();return}if(tzS===t.url+t.w)return;
+  const q=t.url+t.w;tzS=q;tzToca(t.i,t).then(u=>{if(u==='')toast('Toque na tela pra música tocar neste celular também.');else if(u)tzLib=true;if(u&&tzS===q){tz.muted=!!ON?.mudo;const d=(relH()-t.w)/1000;if(ON?.ck&&d>.25&&d<600&&tz.duration)tz.currentTime=d%tz.duration}})}
+/* a música do jogo começou: a de tensão para */
+au.addEventListener('play',()=>{if(hinoOn||ON&&!ON.host)return;if(MH?.s.tz){MH.s.tz=null;MH.bump()}else if(tzL)tzLocal('off')});
+/* botão */
+const TZI=svg('<path d="M3 12h4l2-6 4 13 3-9 1.500 2H21"/>'),TZN=svg('<path d="M6 5l9 7-9 7zM18 5v14"/>');
+const tzB=document.createElement('div');tzB.id='tens';tzB.hidden=true;
+function tzBt(){let ve=false,o=null;
+  if(ON){const v=ON.v;ve=!!v&&!ON.tela&&!$('#on').hidden&&(v.tela?manda(v):ON.host)&&TZF.test(v.ph0)&&v.tem;o=v?.tz}
+  else if(G&&!$('#game').hidden){if(tzL&&!/^(ouvir|roubo)$/.test(G.ph)){tzL=null;tzPara()}ve=/^(ouvir|roubo)$/.test(G.ph)&&!!G.card;o=tzL}
+  else if(tzL){tzL=null;tzPara()}
+  const k=ve?o?'1'+o.i:'0':'';const L=$(ON?'#oa':'#area');if(ve&&L&&tzB.parentNode!==L)L.append(tzB);if(tzB.dataset.k===k)return;tzB.dataset.k=k;tzB.hidden=!ve;if(!ve)return;const n=o?TENS[o.i]?.[1]:'';
+  tzB.className=o?'on':'';tzB.innerHTML=(o?`<button data-a="tz_on" aria-label="Trocar a música de tensão. Tocando ${n}">${TZN}Trocar</button>`:'<i></i>')+`<button data-a="tz_${o?'off':'on'}" aria-label="${o?'Parar':'Ligar'} a música de tensão">${TZI}${o?'Parar':'Tensão'}</button>`}
+setInterval(tzBt,250);
+const tzVai=a=>{ON?.v?agir({t:'tens',k:a}):G&&tzLocal(a);tzBt()};
+ACT.tz_on=()=>tzVai('on');ACT.tz_off=()=>tzVai('off');
 function falaO(v,m){const id=falaV(v),eu=id===ON.me&&!v.dec,i=v.sei.findIndex(e=>e.p===ON.me),e=v.sei[i];const ja=naVez(v.sei,v.r.jano).ja,t=eu?`<p class="msg fila gr">${ja?'É com vocês! Se souberem o ano certo, levam 2 fichas.':`É com vocês! Falem a música e o cantor em voz alta${v.r.jano?'. Se cravarem o ano, são 2 fichas':''}.`}</p>`:`<p class="msg">${v.dec?'Suspense… Olhem pro telão!':e?.r===0?'Não foi dessa vez. Ouçam a próxima equipe.':e?.r>0?'Boa, vocês acertaram! Agora os próximos podem tentar o ano.':e?.r<0?'Não foi o ano certo, mas não perdem nada.':e?`Vocês são os ${i+1}º na fila. Esperem a TV chamar.`:esc(jog(v,id)?.n||'')+(ja?' está tentando cravar o ano.':' está respondendo em voz alta.')}</p>`;return(m&&!eu?'':t)+(m?notaH(v):'')}
 let ntT=0;function mandaN(){clearTimeout(ntT);const n=ON?.nt;if(!n||n.ok||ON.v.n!==n.n||ON.v.ph0!==n.ph0)return;n.ok=1;agir({t:'nota',p:n.p,r:n.r})}
 function escreveO(){const v=ON.v,n=v.n;if(!(ON.seT?.n===n))ON.seT={n,t:Date.now()+10000};
@@ -1750,7 +1815,7 @@ function acoesJ(v,eu,fim){const m=manda(v);
   const sair='<button class="btn" data-a="o_sair">Sair da partida</button>',tocar=`<button class="btn" data-a="o_play" ${v.tem||v.fora?'':'disabled'}>${ON.pl?.on?PAUSE+'Pausar':PLAY+'Tocar'}</button>`;
   if(v.fora&&!fim)return`<p class="msg">${ON.sus?'Suspense…':'Vocês estão na torcida! <span data-rel></span>'}</p>${m?cmd('Comando',tocar+'<button class="btn" data-a="o_troca">Trocar música</button><button class="btn" data-a="o_revela">Revelar agora</button>'):''}${sair}`;
   if(fim){const g=vence(v),ac=v.des?v.pl.filter(p=>acertaJ(v,p)).length:0,caiu=v.des&&!v.fora&&!g&&ac;return`<p class="msg">${v.fora?ac===1?'Temos quem ganhou!':'A disputa continua.':v.des?g?ac===1?'Vocês sobreviveram!':'Vocês seguem vivos!':ac?'Vocês caíram fora! Fiquem na torcida ou saiam da partida.':'Todo mundo errou: ninguém cai.':(g?'A carta entrou na sua linha.':v.gap==null?'Vocês não colocaram a carta.':'A carta foi descartada.')+(v.bonus?` ${valeF(v,ON.me)>1?'Vocês acertaram tudo e cravaram o ano: +2 fichas!':'Vocês acertaram música e cantor: +1 ficha!'}${exDe(v,ON.me)?' Fecharam 4 e ganharam mais uma carta.':''}`:(e=>!e||e.r==null||e.r<0?'':e.r>0&&v.r.ordem&&!g?' Vocês sabiam a música, mas erraram a ordem: sem ficha.':e.r>0&&ganhou(v)?` Vocês sabiam a música, mas ${esc(jog(v,ganhou(v))?.n||'')} apertou antes.`:e.r>0?'':!v.pd?.includes(ON.me)?' O nome da música ou do cantor não bateu.':eu.t>0?' Erraram a resposta: −1 ficha.':' Erraram a resposta e estavam sem fichas: a próxima música vem sem o botão.')(v.sei?.find(e=>e.p===ON.me)))}</p>${m?cmd(v.left!=null?'Passa sozinho em alguns segundos':'Esperando você passar',`<button class="btn" data-a="o_ano">Ano errado?</button>${v.r.nc?'<button class="btn" data-a="o_tiraM">Ninguém conhece</button>':''}${v.r.bonus&&!v.des&&v.sei.length?'<button class="btn" data-a="o_corr">Corrigir fichas</button>':''}${v.left!=null?'<button class="btn" data-a="t_segura">Segurar</button>':''}`)+'<button class="btn main" data-a="o_next">Próxima música</button>':''}${v.fora||caiu?sair:''}`}
-  if(v.fala)return falaO(v,m);
+  if(v.ph==='fim'&&!fim)return'<p class="msg">Suspense…</p>';if(v.fala)return falaO(v,m);
   if(v.ph==='roubo')return(m?cmd('Comando',`<button class="btn" data-a="o_play">${ON.pl?.on?PAUSE+'Pausar':PLAY+'Tocar'}</button><button class="btn" data-a="o_revela">Revelar agora</button>`):'')+seiO(v);
   return`<p class="msg">${v.esp?'Tempo esgotado! Falta alguém terminar de escrever.':v.tem?(v.des?'Errou, tá fora! ':'Valendo! ')+'<span data-rel></span>':v.erro?'Sem conexão com as músicas.':'Separando a música…'}</p>${m?cmd('Comando',`<button class="btn" data-a="o_play" ${v.tem?'':'disabled'}>${ON.pl?.on?PAUSE+'Pausar':PLAY+'Tocar'}</button><button class="btn" data-a="o_troca" ${v.tem?'':'disabled'}>Trocar música</button>`):''}${seiO(v)}<button class="btn main" data-a="o_lock" ${ON.gap==null||!v.tem||v.esp?'disabled':''}>${v.esp?'O tempo acabou':ON.gap==null?'Arraste a carta pra linha':'Travar aqui'}</button>`}
 function travaJ(){const g=ON.gap;if(g!=null)agir({t:'lock',g})}
@@ -1863,7 +1928,7 @@ Object.assign(ACT,{
 /* plateia da morte súbita, no celular de quem já saiu */
 function meioJ(v){const f=v.ph==='fim'&&!ON.sus;return`<div class="mj">${f?'':`<div class="neon mt1" style="--p:#ff4257">${ON.sus?'Suspense…':'Morte súbita'}</div>`}<div class="vv ${v.des.length>6?'mt':''}">${vivos(v).map(p=>{const s=f&&acertaJ(v,p);return`<div class="${f&&!s?'cai':''}">${bon(p,f?s?'win':'sad':v.pos[p.id]?.done?'rob':'idle')}<b>${esc(p.n)}</b><small>${f?s?'segue!':'errou':v.pos[p.id]?.done?'pronto':'pensando…'}</small></div>`}).join('')}</div></div>`}
 const RJ=r=>`<h2>Todos juntos</h2><p>Cada equipe tem um celular e a própria linha do tempo. Ganha quem fechar ${r.goal} cartas.</p><h3>Cada música</h3><p>A música toca na TV e vale pra todas as equipes ao mesmo tempo. Vocês têm ${r.tempo} segundos pra pôr a carta na linha e travar. O telão revela todo mundo de uma vez: quem acertou fica com a carta.</p><h3>Fichas</h3><p>${r.bonus?'Logo que a música começa, aparece no celular o botão “Sei a música e o cantor!”. Quem apertar primeiro tem a preferência. '+(r.jsei==='voz'?'Guardem segredo: quando todas as equipes travarem, a TV chama a primeira da fila pra falar em voz alta.':'Vocês têm '+tsei(r)+' segundos pra escrever.')+' Se errar, a chance passa pra próxima. A primeira que acertar ganha 1 ficha'+(r.jano?', ou 2 se também cravar o ano. Se ela não cravar, as próximas da fila ainda podem acertar o ano e levar 2':'')+'. '+(r.ordem?'Só vale pra quem pôs a carta no lugar certo. ':'')+(r.jperde?'Quem erra perde 1 ficha. Quem erra sem ter ficha fica sem o botão na música seguinte. ':'')+'Juntou 4, ganha uma carta automaticamente.':'Nesta partida não tem fichas.'}</p><h3>Morte súbita</h3><p>Se mais de uma equipe fechar ${r.goal} na mesma música, só elas continuam. O tempo cai pra 20 segundos, depois 15, depois 12. Errou ou não respondeu, tá fora. Se todas errarem, ninguém cai. Quem saiu pode assistir pelo celular.</p><button class="btn main" data-a="close">Entendi</button>`;
-window.LS={au,levam,naVez,capaD,falaV,fichasJ,exOK,ganhou,agir,ondeS,todS,saiu,get FP(){return FP},get bar(){return bar},barS,barJ,rst(){bar={c:{},t:{},x:{}}},gringa,get PD(){return PD},trilhaOn:()=>!!tr,acS:()=>ac?.state,eqv:()=>{tr?.an.getByteFrequencyData(tr.d);return tr?Math.max(...tr.d):0},festa,fazPoster,acertaJ,get PO(){return PO},get ON(){return ON},get MH(){return MH},bateM,bateC,vence,get G(){return G},draw,pool,cfg,bon,FK,AK,SONGS,fits,slot,norm,pick};
+window.LS={tz,TENS,au,levam,naVez,capaD,falaV,fichasJ,exOK,ganhou,agir,ondeS,todS,saiu,get FP(){return FP},get bar(){return bar},barS,barJ,rst(){bar={c:{},t:{},x:{}}},gringa,get PD(){return PD},trilhaOn:()=>!!tr,acS:()=>ac?.state,eqv:()=>{tr?.an.getByteFrequencyData(tr.d);return tr?Math.max(...tr.d):0},festa,fazPoster,acertaJ,get PO(){return PO},get ON(){return ON},get MH(){return MH},bateM,bateC,vence,get G(){return G},draw,pool,cfg,bon,FK,AK,SONGS,fits,slot,norm,pick};
 inicio();
 addEventListener('resize',()=>{if(ON?.tela)return pintaT();if(ON?.v){if(!$('#sala').hidden)salaO(ON.v,ON.v);else paintO();return}if(!ON&&!$('#sala').hidden&&!$('#dlg').open)sala()});
 }
