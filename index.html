@@ -384,6 +384,12 @@ dialog::backdrop{background:#101114cc}dialog h2{font-size:24px;margin-bottom:8px
 #tens.on button:last-child svg{animation:tzp .9s ease-in-out infinite}
 @keyframes tzp{50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){#tens.on svg{animation:none!important}}
+#home .bts .cj{min-height:50px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;box-shadow:inset 0 0 0 2px #29e0ff;color:#fff}#home .bts .cj svg{width:20px;height:20px;color:#29e0ff}
+#dlg.vid{padding:12px;width:min(94vw,calc((100dvh - 110px)*.5625 + 24px));max-width:none;max-height:none;overflow:hidden}
+.vid video{display:block;width:100%;max-height:calc(100dvh - 128px);aspect-ratio:9/16;background:#15171c;border-radius:12px}
+.vid .vb{display:flex;gap:8px;margin-top:10px}.vid .vb .btn{flex:1;min-height:46px;margin:0}.vid .err{padding:10px 4px 0}
+@media (max-height:700px){#home .bts .btn{min-height:46px}#home .bts .cj{min-height:42px}#home .wrap{gap:20px}#home h1{width:min(74vw,90vh)}}
+@media (min-width:700px) and (max-height:900px){#home h1{width:min(70vw,94vh)}#home .wrap{gap:3vh}}
 </style>
 </head>
 <body>
@@ -1062,7 +1068,7 @@ function home(){
   $('#home').innerHTML=`${palco(true)}<button class="cog esq" data-a="rules" aria-label="Como se joga">${QM}</button><button class="cog dir" data-a="conf" aria-label="Configurações">${COG}</button>
   <div class="wrap"><h1>${LOGO}</h1>
   <div class="fan" aria-hidden="true">${FX4.map((_,i)=>`<div style="--i:${i};--r:${(i-1.5)*6}deg;--y:${Math.abs(i-1.5)*8}px"><div>${cardHTML(amostra(i))}</div></div>`).join('')}</div>
-  <div class="bts"><button class="btn main wide go" data-a="o_criar">Jogar online</button><button class="btn go go2" data-a="t_criar">Telão com equipes</button><button class="btn go go2" data-a="sala">Neste aparelho</button><div class="row"><button class="link" data-a="o_cod">Entrar com código</button>${old?`<button class="link" data-a="resume">Continuar partida</button>`:''}</div></div></div>`;
+  <div class="bts"><button class="btn main wide go" data-a="o_criar">Jogar online</button><button class="btn go go2" data-a="t_criar">Telão com equipes</button><button class="btn go go2" data-a="sala">Neste aparelho</button><button class="btn go cj" data-a="video">${svg('<path d="M7 4.500l12 7.500-12 7.500z"/>')}Como jogar</button><div class="row"><button class="link" data-a="o_cod">Entrar com código</button>${old?`<button class="link" data-a="resume">Continuar partida</button>`:''}</div></div></div>`;
   clearInterval(fanT);let k=0;if(!calm)fanT=setInterval(()=>{if($('#home').hidden)return clearInterval(fanT);const i=k++%4,h=document.querySelectorAll('.fan>div>div')[i],c=h?.firstChild;if(!c)return;c.classList.add('vira');setTimeout(()=>{h.innerHTML=cardHTML(amostra(i));const n=h.firstChild;n.classList.add('vira');void n.offsetWidth;n.classList.remove('vira')},330)},1900);
 }
 /* ---------- sala ---------- */
@@ -1675,12 +1681,22 @@ function pedeC(){fechaC();if($('#dlg').open)$('#dlg').close();const e=document.c
 /* tocar fora do aviso é o mesmo que cancelar */
 addEventListener('pointerdown',e=>{if($('#certeza')&&!e.target.closest?.('#certeza'))fechaC()},true);
 ACT.o_revN=fechaC;ACT.o_revS=()=>{const k=$('#certeza')?.dataset.k;fechaC();if(!k||k!==momC())return;if(ON?.v)agir({t:'revela'});else if(G?.ph==='roubo')reveal()};
+/* vídeo das regras: fica ao lado do index.html, com este nome */
+ACT.video=()=>{dlg('<video controls playsinline preload="metadata" src="como-jogar-beatz.mp4" aria-label="Vídeo de como jogar"></video><p class="err" role="alert" hidden>O vídeo não carregou. Confira a internet ou leia as regras.</p><div class="vb"><button class="btn" data-a="rules">Ler as regras</button><button class="btn main" data-a="close">Fechar</button></div>');const d=$('#dlg'),v=d.querySelector('video');d.classList.add('vid');v.onerror=()=>{if(!v.isConnected)return;v.hidden=true;d.querySelector('.err').hidden=false};v.play().catch(()=>{})};
+$('#dlg').addEventListener('close',()=>{const v=$('#dlg video');if(v){v.pause();v.remove()}});
 /* ---------- música de tensão: o anfitrião liga enquanto o pessoal pensa ou rouba ----------
    Toca num áudio separado, no mesmo lugar em que o jogo toca: no aparelho, no telão ou em todos os celulares */
-const TENS=[[1137370902,'Interestelar','Mountains','Hans Zimmer'],[876476,'Missão Impossível','Mission: Impossible','Lalo Schifrin'],[555263792,'Halloween','Halloween Theme','John Carpenter'],[5416678,'Réquiem','Lux Aeterna','Clint Mansell'],[130871168,'Stranger Things','Stranger Things','Kyle Dixon'],[13163276,'Pantera Cor-de-Rosa','The Pink Panther Theme','Henry Mancini'],[4187264,'Sirene Kill Bill','Ironside','Quincy Jones'],[479409902,'Rei da Montanha','In der Halle','Royal Philharmonic Orchestra']];
+const TENS=[[114727890,'Psicose','The Murder','Bernard Herrmann'],[558534692,'Shostakovich','String Quartet No. 8 Allegro molto','Borodin Quartet'],[99930576,'Tubular Bells','Tubular Bells','Mike Oldfield'],[1105410342,'O Iluminado','Main Title The Shining','Wendy Carlos'],[0,'Batimentos','','']];
+/* batimentos: som criado aqui no aparelho, não depende da internet. Tem agudos suficientes pra sair no alto-falante do celular */
+let coraU='';
+function cora(){if(coraU)return coraU;const R=16000,T=24,N=R*T,f=new Float32Array(N),P=2*Math.PI,per=.6,b=(t0,a,g)=>{const s=Math.round(t0*R);let p=0,u=0;for(let i=0;i<R*.34;i++){const t=i/R,h=a*(.55+.6*Math.exp(-t*38)),e=Math.min(1,t/.006)*Math.exp(-t*13);p+=P*h/R;u=.7*u+.3*(Math.random()*2-1);f[(s+i)%N]+=g*e*(.75*Math.sin(p)+.5*Math.tanh(3.2*Math.sin(p)+1.6*Math.sin(2*p+.4))+.45*Math.sin(3*p)+.34*Math.sin(5*p)*Math.exp(-t*9)+u*1.6*Math.exp(-t*45))}};
+  for(let k=0;k<T/per;k++){b(k*per,92,.62);b(k*per+.2,118,.4)}
+  for(let i=0;i<N;i++){const t=i/R,o=.5-.5*Math.cos(P*t/T);f[i]+=(.05+.075*o)*(Math.sin(P*110*t)+.8*Math.sin(P*116.5*t)+.45*Math.sin(P*220*t)+.4*Math.sin(P*233*t))*(.75+.25*Math.sin(P*t*2.5))}
+  const d=new DataView(new ArrayBuffer(44+N*2)),w=(p,x)=>[...x].forEach((c,i)=>d.setUint8(p+i,c.charCodeAt(0)));w(0,'RIFF');d.setUint32(4,36+N*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,R,true);d.setUint32(28,R*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,N*2,true);
+  for(let i=0;i<N;i++)d.setInt16(44+i*2,Math.tanh(f[i]*1.25)*31000,true);return coraU=URL.createObjectURL(new Blob([d],{type:'audio/wav'}))}
 const tz=new Audio(),tzU={};tz.loop=true;tz.preload='auto';let tzK=0,tzL=null,tzF=[],tzS='';
 const TZF=/^(ouvir|roubo|juiz|junta|jfala)$/,tzMudo=()=>URL.createObjectURL(new Blob([Uint8Array.from(atob('UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=='),c=>c.charCodeAt(0))],{type:'audio/wav'}));
-async function tzUrl(i){const c=tzU[i];if(c&&Date.now()-c.at<48e4)return c.url;const[id,,t,a]=TENS[i],s={t,a};let u='';
+async function tzUrl(i){if(!TENS[i][0])return'cora';const c=tzU[i];if(c&&Date.now()-c.at<48e4)return c.url;const[id,,t,a]=TENS[i],s={t,a};let u='';
   try{u=(await jsonp('https://api.deezer.com/track/'+id+'?output=jsonp')).preview||''}catch{}
   if(!u)for(const f of[deezer,apple])try{u=pick(await f(s),s)?.url||'';if(u)break}catch{}
   if(u)tzU[i]={url:u,at:Date.now()};return u}
@@ -1690,7 +1706,7 @@ function tzPara(){tzK++;tzS='';if(!tz.paused)tz.pause()}
 async function tzToca(i,at){const k=++tzK;tz.muted=false;
   /* o iPhone só deixa tocar se o áudio começar dentro do toque: começa mudo e troca pela música quando ela chega */
   if(!tzLib){tz.src=tzMudo();tz.play().then(()=>{tzLib=true}).catch(()=>{})}
-  const u=at?.url||await tzUrl(i);if(k!==tzK)return null;if(!u)return'';tz.src=u;
+  const u=at?.url||await tzUrl(i);if(k!==tzK)return null;if(!u)return'';tz.src=u==='cora'?cora():u;
   try{await tz.play()}catch(e){if(k!==tzK)return null;if(e.name==='NotAllowedError')tzLib=false;return''}
   return k===tzK?u:null}
 let tzLib=false;
